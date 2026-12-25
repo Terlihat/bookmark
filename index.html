@@ -2767,6 +2767,12 @@
 
       function mapAuthError(err) {
         const code = err?.code || '';
+        const rawMsg = String(err?.message || '');
+
+        if (rawMsg.toLowerCase().includes('referer') || rawMsg.toLowerCase().includes('referrer')) {
+          return 'Akses API Key dibatasi oleh HTTP Referrer di Google Cloud Console. Tambahkan domain Anda pada pengaturan API Key.';
+        }
+
         switch (code) {
           case 'auth/invalid-email':
             return 'Format alamat email tidak valid.';
@@ -2775,21 +2781,35 @@
           case 'auth/invalid-credential':
             return 'Email atau kata sandi salah. Silakan periksa kembali.';
           case 'auth/email-already-in-use':
-            return 'Email ini sudah terdaftar. Silakan gunakan tab Masuk.';
+            return 'Email ini sudah terdaftar (termasuk jika pernah dipakai Login Google). Silakan gunakan tab Masuk.';
           case 'auth/weak-password':
             return 'Kata sandi terlalu lemah. Gunakan minimal 6 karakter.';
+          case 'auth/password-does-not-meet-requirements':
+            return 'Kata sandi belum memenuhi kebijakan keamanan Firebase (kombinasikan huruf besar, kecil, angka, dan simbol).';
+          case 'auth/operation-not-allowed':
+            return 'Metode daftar Email/Password belum diaktifkan di Firebase Console (Authentication → Sign-in method → Email/Password → Enable → Save).';
+          case 'auth/configuration-not-found':
+            return 'Layanan Firebase Authentication belum diinisialisasi. Buka Firebase Console → Authentication → klik "Get Started".';
+          case 'auth/admin-restricted-operation':
+            return 'Pendaftaran akun baru dibatasi oleh pengaturan admin Firebase.';
+          case 'auth/invalid-api-key':
+            return 'API Key Firebase tidak valid. Periksa kembali konfigurasi firebaseConfig Anda.';
           case 'auth/too-many-requests':
             return 'Terlalu banyak percobaan gagal. Coba beberapa saat lagi.';
           case 'auth/popup-closed-by-user':
             return 'Jendela login Google ditutup sebelum proses selesai.';
           case 'auth/popup-blocked':
             return 'Popup login diblokir oleh browser. Izinkan popup untuk situs ini.';
+          case 'auth/operation-not-supported-in-this-environment':
+            return 'Login popup tidak didukung di lingkungan preview ini. Gunakan Email/Password atau buka di domain hosting Anda.';
           case 'auth/unauthorized-domain':
             return 'Domain ini belum diizinkan di Firebase Console (Authentication → Settings → Authorized domains).';
           case 'auth/network-request-failed':
             return 'Koneksi internet bermasalah. Periksa jaringan Anda.';
           default:
-            return err?.message || 'Terjadi kesalahan saat autentikasi.';
+            return code
+              ? `Terjadi kesalahan autentikasi (${code}): ${rawMsg}`
+              : (rawMsg || 'Terjadi kesalahan saat autentikasi.');
         }
       }
 
@@ -2812,7 +2832,11 @@
         async registerWithEmail(name, email, password) {
           const cred = await createUserWithEmailAndPassword(auth, email, password);
           if (name && cred.user) {
-            await updateProfile(cred.user, { displayName: name });
+            try {
+              await updateProfile(cred.user, { displayName: name });
+            } catch (profileErr) {
+              console.warn('Profil nama gagal diperbarui saat registrasi:', profileErr);
+            }
           }
           return cred;
         },
@@ -3863,6 +3887,7 @@
       const el = document.getElementById('authAlert');
       el.textContent = message;
       el.className = `auth-alert visible ${type}`;
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function clearAuthAlert() {
@@ -3908,11 +3933,77 @@
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value;
 
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showAuthAlert('Format alamat email tidak valid.', 'error');
+        return;
+      }
+
       setAuthBusy(true, 'btnLoginSubmit', 'Masuk...');
       try {
         await window.FirebaseCloud.loginWithEmail(email, password);
         document.getElementById('loginPassword').value = '';
       } catch (err) {
+        console.error('Firebase Login Error:', err?.code, err?.message);
+        showAuthAlert(window.FirebaseCloud.mapAuthError(err), 'error');
+      } finally {
+        setAuthBusy(false);
+      }
+    }
+
+    async function handleAuthRegisterSubmit(event) {
+      event.preventDefault();
+      if (!window.FirebaseCloud) {
+        showAuthAlert('Layanan Firebase belum siap. Coba muat ulang halaman.');
+        return;
+      }
+      clearAuthAlert();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const confirmPass = document.getElementById('regConfirmPassword').value;
+
+      if (!name) {
+        showAuthAlert('Nama lengkap wajib diisi.', 'error');
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showAuthAlert('Format alamat email tidak valid.', 'error');
+        return;
+      }
+      if (password !== confirmPass) {
+        showAuthAlert('Konfirmasi kata sandi tidak cocok.', 'error');
+        return;
+      }
+      if (password.length < 6) {
+        showAuthAlert('Kata sandi minimal 6 karakter.', 'error');
+        return;
+      }
+
+      setAuthBusy(true, 'btnRegisterSubmit', 'Mendaftar...');
+      try {
+        await window.FirebaseCloud.registerWithEmail(name, email, password);
+        document.getElementById('regPassword').value = '';
+        document.getElementById('regConfirmPassword').value = '';
+        renderAccountWidget();
+      } catch (err) {
+        console.error('Firebase Register Error:', err?.code, err?.message);
+        showAuthAlert(window.FirebaseCloud.mapAuthError(err), 'error');
+      } finally {
+        setAuthBusy(false);
+      }
+    }
+
+    async function handleGoogleLogin() {
+      if (!window.FirebaseCloud) {
+        showAuthAlert('Layanan Firebase belum siap. Coba muat ulang halaman.');
+        return;
+      }
+      clearAuthAlert();
+      setAuthBusy(true, 'btnGoogleAuth', 'Menghubungkan Google...');
+      try {
+        await window.FirebaseCloud.loginWithGoogle();
+      } catch (err) {
+        console.error('Firebase Google Login Error:', err?.code, err?.message);
         showAuthAlert(window.FirebaseCloud.mapAuthError(err), 'error');
       } finally {
         setAuthBusy(false);
