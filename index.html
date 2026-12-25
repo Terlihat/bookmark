@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bookmark</title>
+  <title>BookmarkKu — Bookmark Manager</title>
 
   <!-- Favicon lokal untuk GitHub Pages + fallback SVG inline -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23a8c7fa'%3E%3Cpath d='M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z'/%3E%3C/svg%3E">
-  <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
-  <link rel="icon" href="favicon.icon" type="image/x-icon">
+  <link rel="shortcut icon" href="./favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./favicon.icon" type="image/x-icon">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2141,7 +2141,7 @@
         </div>
         <div class="storage-meta">
           <span id="storageSizeText">0 KB</span>
-          <span>Batas 1 MB</span>
+          <span>Batas 1 GB</span>
         </div>
       </div>
 
@@ -2639,7 +2639,10 @@
     import {
       getFirestore,
       doc,
-      setDoc,
+      collection,
+      getDoc,
+      deleteDoc,
+      writeBatch,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -2655,6 +2658,7 @@
     };
 
     const CLOUD_APP_ID = firebaseConfig.projectId || (typeof __app_id !== 'undefined' ? __app_id : 'my-bookmark-a4ba5');
+    const BATCH_CHUNK_SIZE = 450; // Aman di bawah batas maksimal 500 operasi per WriteBatch Firestore
 
     try {
       const fbApp = initializeApp(firebaseConfig);
@@ -2663,11 +2667,102 @@
       const googleProvider = new GoogleAuthProvider();
       googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-      let activeUnsubscribe = null;
+      let activeUnsubscribes = [];
+      let activeWriteOps = 0;
 
-      // Jalur Firestore privat per pengguna mengikuti struktur /artifacts/{appId}/users/{userId}/{collection}/{docId}
-      function getUserLibraryDocRef(uid) {
+      // Cache kondisi server untuk sinkronisasi diff (hanya kirim dokumen yang berubah)
+      let serverFolders = new Map();       // id -> JSON string
+      let serverBookmarks = new Map();     // id -> JSON string
+      let serverSettingsCoreJson = '';     // JSON string tanpa updatedAt / clientSessionId
+
+      function resetSyncCache() {
+        serverFolders = new Map();
+        serverBookmarks = new Map();
+        serverSettingsCoreJson = '';
+      }
+
+      // Referensi jalur sub-koleksi privat per pengguna
+      function getFoldersColRef(uid) {
+        return collection(db, 'artifacts', CLOUD_APP_ID, 'users', uid, 'folders');
+      }
+      function getFolderDocRef(uid, folderId) {
+        return doc(db, 'artifacts', CLOUD_APP_ID, 'users', uid, 'folders', folderId);
+      }
+      function getBookmarksColRef(uid) {
+        return collection(db, 'artifacts', CLOUD_APP_ID, 'users', uid, 'bookmarks');
+      }
+      function getBookmarkDocRef(uid, bookmarkId) {
+        return doc(db, 'artifacts', CLOUD_APP_ID, 'users', uid, 'bookmarks', bookmarkId);
+      }
+      function getSettingsDocRef(uid) {
+        return doc(db, 'artifacts', CLOUD_APP_ID, 'users', uid, 'settings', 'preferences');
+      }
+      function getLegacyLibraryDocRef(uid) {
         return doc(db, 'artifacts', CLOUD_APP_ID, 'users', uid, 'bookmark_library', 'main');
+      }
+
+      function sanitizeDocId(rawId, prefix) {
+        const cleaned = String(rawId || '').replace(/[\/.#$\[\]\s]+/g, '_').slice(0, 100);
+        return cleaned || `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function normalizeFolderDoc(f) {
+        const id = sanitizeDocId(f?.id, 'fld');
+        const createdNum = Number(f?.createdAt);
+        return {
+          id,
+          name: (String(f?.name || '').trim() || 'Folder').slice(0, 200),
+          parentId: f?.parentId ? sanitizeDocId(f.parentId, 'fld') : null,
+          color: String(f?.color || '#8ab4f8').slice(0, 30),
+          createdAt: Number.isFinite(createdNum) ? createdNum : Date.now()
+        };
+      }
+
+      function normalizeBookmarkDoc(b) {
+        const id = sanitizeDocId(b?.id, 'bm');
+        const createdNum = Number(b?.createdAt);
+        const iconStr = typeof b?.icon === 'string' && b.icon.length <= 30000 ? b.icon : '';
+        return {
+          id,
+          title: String(b?.title || b?.url || 'Tanpa Judul').slice(0, 500),
+          url: String(b?.url || '').slice(0, 4000),
+          folderId: b?.folderId ? sanitizeDocId(b.folderId, 'fld') : null,
+          notes: String(b?.notes || '').slice(0, 5000),
+          favorite: Boolean(b?.favorite),
+          readLater: Boolean(b?.readLater),
+          icon: iconStr,
+          createdAt: Number.isFinite(createdNum) ? createdNum : Date.now()
+        };
+      }
+
+      function normalizeSettingsCore(s) {
+        const validViews = ['grid', 'list'];
+        const validAccents = ['blue', 'purple', 'green', 'amber'];
+        return {
+          viewMode: validViews.includes(s?.viewMode) ? s.viewMode : 'grid',
+          accent: validAccents.includes(s?.accent) ? s.accent : 'blue',
+          compact: Boolean(s?.compact),
+          showFavicons: s?.showFavicons !== false,
+          showUrls: s?.showUrls !== false,
+          openNewTab: s?.openNewTab !== false
+        };
+      }
+
+      // Eksekusi operasi Firestore dalam potongan batch (maks 450 per commit)
+      async function commitChunkedOperations(ops) {
+        if (!ops || ops.length === 0) return;
+        for (let i = 0; i < ops.length; i += BATCH_CHUNK_SIZE) {
+          const chunk = ops.slice(i, i + BATCH_CHUNK_SIZE);
+          const batch = writeBatch(db);
+          for (const op of chunk) {
+            if (op.type === 'set') {
+              batch.set(op.ref, op.data);
+            } else if (op.type === 'delete') {
+              batch.delete(op.ref);
+            }
+          }
+          await batch.commit();
+        }
       }
 
       function mapAuthError(err) {
@@ -2698,6 +2793,13 @@
         }
       }
 
+      function unsubscribeAllListeners() {
+        activeUnsubscribes.forEach(unsub => {
+          try { unsub(); } catch (e) { console.error(e); }
+        });
+        activeUnsubscribes = [];
+      }
+
       window.FirebaseCloud = {
         onAuthChange(callback) {
           return onAuthStateChanged(auth, callback);
@@ -2724,43 +2826,227 @@
         },
 
         async logout() {
-          if (activeUnsubscribe) {
-            activeUnsubscribe();
-            activeUnsubscribe = null;
-          }
+          unsubscribeAllListeners();
+          resetSyncCache();
           return await signOut(auth);
         },
 
-        subscribeUserData(uid, onData, onError) {
-          if (!uid) return;
-          if (activeUnsubscribe) {
-            activeUnsubscribe();
-            activeUnsubscribe = null;
+        // Migrasi otomatis satu kali dari dokumen tunggal lama (bookmark_library/main) ke sub-koleksi
+        async migrateLegacyDataIfNeeded(uid, clientSessionId) {
+          if (!uid) return false;
+          try {
+            const legacyRef = getLegacyLibraryDocRef(uid);
+            const legacySnap = await getDoc(legacyRef);
+            if (!legacySnap.exists()) return false;
+
+            const legacy = legacySnap.data() || {};
+            const legacyFolders = Array.isArray(legacy.folders) ? legacy.folders : [];
+            const legacyBookmarks = Array.isArray(legacy.bookmarks) ? legacy.bookmarks : [];
+            const legacySettings = legacy.settings && typeof legacy.settings === 'object' ? legacy.settings : null;
+
+            const ops = [];
+            legacyFolders.forEach(f => {
+              const norm = normalizeFolderDoc(f);
+              ops.push({ type: 'set', ref: getFolderDocRef(uid, norm.id), data: norm });
+            });
+            legacyBookmarks.forEach(b => {
+              const norm = normalizeBookmarkDoc(b);
+              ops.push({ type: 'set', ref: getBookmarkDocRef(uid, norm.id), data: norm });
+            });
+            if (legacySettings) {
+              const normSet = {
+                ...normalizeSettingsCore(legacySettings),
+                updatedAt: Date.now(),
+                clientSessionId
+              };
+              ops.push({ type: 'set', ref: getSettingsDocRef(uid), data: normSet });
+            }
+
+            if (ops.length > 0) {
+              activeWriteOps++;
+              try {
+                await commitChunkedOperations(ops);
+              } finally {
+                activeWriteOps--;
+              }
+            }
+            // Hapus dokumen lama setelah migrasi berhasil agar tidak dimigrasi ulang
+            await deleteDoc(legacyRef);
+            return ops.length > 0;
+          } catch (err) {
+            // Jika jalur lama sudah ditutup atau belum ada, abaikan tanpa mengganggu aplikasi
+            console.warn('Info migrasi dokumen lama:', err?.code || err?.message);
+            return false;
           }
-          const ref = getUserLibraryDocRef(uid);
-          activeUnsubscribe = onSnapshot(
-            ref,
+        },
+
+        subscribeUserData(uid, callbacks, onError) {
+          if (!uid) return;
+          unsubscribeAllListeners();
+          resetSyncCache();
+
+          const loaded = { folders: false, bookmarks: false, settings: false };
+          let initialNotified = false;
+          const checkInitialReady = () => {
+            if (!initialNotified && loaded.folders && loaded.bookmarks && loaded.settings) {
+              initialNotified = true;
+              if (typeof callbacks.onInitialReady === 'function') {
+                callbacks.onInitialReady();
+              }
+            }
+          };
+
+          // 1. Listener Sub-koleksi Folder
+          const unsubFolders = onSnapshot(
+            getFoldersColRef(uid),
             (snap) => {
-              onData(snap.exists() ? snap.data() : null);
+              const list = [];
+              const nextCache = new Map();
+              snap.forEach(docSnap => {
+                const norm = normalizeFolderDoc({ ...docSnap.data(), id: docSnap.id });
+                list.push(norm);
+                nextCache.set(norm.id, JSON.stringify(norm));
+              });
+              if (!snap.metadata.hasPendingWrites || !loaded.folders) {
+                serverFolders = nextCache;
+              }
+              const isFirst = !loaded.folders;
+              loaded.folders = true;
+              if (isFirst || (activeWriteOps === 0 && !snap.metadata.hasPendingWrites)) {
+                callbacks.onFolders?.(list, isFirst);
+              }
+              checkInitialReady();
             },
-            (error) => {
-              console.error('Firestore onSnapshot error:', error);
-              if (typeof onError === 'function') onError(error);
+            (err) => {
+              console.error('Firestore folders snapshot error:', err);
+              onError?.(err);
             }
           );
+
+          // 2. Listener Sub-koleksi Bookmark
+          const unsubBookmarks = onSnapshot(
+            getBookmarksColRef(uid),
+            (snap) => {
+              const list = [];
+              const nextCache = new Map();
+              snap.forEach(docSnap => {
+                const norm = normalizeBookmarkDoc({ ...docSnap.data(), id: docSnap.id });
+                list.push(norm);
+                nextCache.set(norm.id, JSON.stringify(norm));
+              });
+              if (!snap.metadata.hasPendingWrites || !loaded.bookmarks) {
+                serverBookmarks = nextCache;
+              }
+              const isFirst = !loaded.bookmarks;
+              loaded.bookmarks = true;
+              if (isFirst || (activeWriteOps === 0 && !snap.metadata.hasPendingWrites)) {
+                callbacks.onBookmarks?.(list, isFirst);
+              }
+              checkInitialReady();
+            },
+            (err) => {
+              console.error('Firestore bookmarks snapshot error:', err);
+              onError?.(err);
+            }
+          );
+
+          // 3. Listener Dokumen Pengaturan
+          const unsubSettings = onSnapshot(
+            getSettingsDocRef(uid),
+            (snap) => {
+              const exists = snap.exists();
+              const core = exists ? normalizeSettingsCore(snap.data()) : null;
+              if (!snap.metadata.hasPendingWrites || !loaded.settings) {
+                serverSettingsCoreJson = core ? JSON.stringify(core) : '';
+              }
+              const isFirst = !loaded.settings;
+              loaded.settings = true;
+              if (isFirst || (activeWriteOps === 0 && !snap.metadata.hasPendingWrites)) {
+                callbacks.onSettings?.(core, isFirst);
+              }
+              checkInitialReady();
+            },
+            (err) => {
+              console.error('Firestore settings snapshot error:', err);
+              onError?.(err);
+            }
+          );
+
+          activeUnsubscribes = [unsubFolders, unsubBookmarks, unsubSettings];
         },
 
         unsubscribeUserData() {
-          if (activeUnsubscribe) {
-            activeUnsubscribe();
-            activeUnsubscribe = null;
-          }
+          unsubscribeAllListeners();
+          resetSyncCache();
         },
 
-        async saveUserData(uid, payload) {
-          if (!uid) return;
-          const ref = getUserLibraryDocRef(uid);
-          await setDoc(ref, payload, { merge: true });
+        // Sinkronisasi diff: hanya menulis/menghapus dokumen yang benar-benar berubah
+        async syncUserDataDiff(uid, folders, bookmarks, settings, clientSessionId) {
+          if (!uid) return { opsCount: 0 };
+
+          const ops = [];
+          const nextFoldersCache = new Map();
+          const nextBookmarksCache = new Map();
+
+          // Diff Folder
+          for (const rawFolder of (folders || [])) {
+            const norm = normalizeFolderDoc(rawFolder);
+            const json = JSON.stringify(norm);
+            nextFoldersCache.set(norm.id, json);
+            if (serverFolders.get(norm.id) !== json) {
+              ops.push({ type: 'set', ref: getFolderDocRef(uid, norm.id), data: norm });
+            }
+          }
+          for (const oldId of serverFolders.keys()) {
+            if (!nextFoldersCache.has(oldId)) {
+              ops.push({ type: 'delete', ref: getFolderDocRef(uid, oldId) });
+            }
+          }
+
+          // Diff Bookmark
+          for (const rawBm of (bookmarks || [])) {
+            const norm = normalizeBookmarkDoc(rawBm);
+            const json = JSON.stringify(norm);
+            nextBookmarksCache.set(norm.id, json);
+            if (serverBookmarks.get(norm.id) !== json) {
+              ops.push({ type: 'set', ref: getBookmarkDocRef(uid, norm.id), data: norm });
+            }
+          }
+          for (const oldId of serverBookmarks.keys()) {
+            if (!nextBookmarksCache.has(oldId)) {
+              ops.push({ type: 'delete', ref: getBookmarkDocRef(uid, oldId) });
+            }
+          }
+
+          // Diff Pengaturan
+          const normSettingsCore = normalizeSettingsCore(settings);
+          const nextSettingsCoreJson = JSON.stringify(normSettingsCore);
+          if (serverSettingsCoreJson !== nextSettingsCoreJson) {
+            ops.push({
+              type: 'set',
+              ref: getSettingsDocRef(uid),
+              data: {
+                ...normSettingsCore,
+                updatedAt: Date.now(),
+                clientSessionId
+              }
+            });
+          }
+
+          if (ops.length === 0) {
+            return { opsCount: 0 };
+          }
+
+          activeWriteOps++;
+          try {
+            await commitChunkedOperations(ops);
+            serverFolders = nextFoldersCache;
+            serverBookmarks = nextBookmarksCache;
+            serverSettingsCoreJson = nextSettingsCoreJson;
+            return { opsCount: ops.length };
+          } finally {
+            activeWriteOps--;
+          }
         },
 
         mapAuthError
@@ -2850,35 +3136,23 @@
       return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
     }
 
-    function buildCleanCloudPayload() {
-      // Salin bersih tanpa nilai undefined agar valid untuk Firestore
-      let folders = JSON.parse(JSON.stringify(state.folders || []));
-      let bookmarks = JSON.parse(JSON.stringify(state.bookmarks || []));
-      const settings = JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, ...(state.settings || {}) }));
+    function calculateApproxBytes() {
+      return JSON.stringify({
+        folders: state.folders || [],
+        bookmarks: state.bookmarks || [],
+        settings: state.settings || DEFAULT_SETTINGS
+      }).length;
+    }
 
-      let payload = {
-        folders,
-        bookmarks,
-        settings,
-        updatedAt: Date.now(),
-        clientSessionId: CLIENT_SESSION_ID
-      };
-
-      // Pengaman batas 1 MB dokumen Firestore: pangkas icon base64 besar jika mendekati batas
-      if (JSON.stringify(payload).length > 900000) {
-        bookmarks = bookmarks.map(b => ({
-          ...b,
-          icon: b.icon && b.icon.length > 2000 ? '' : (b.icon || '')
-        }));
-        payload = { ...payload, bookmarks };
+    function formatStorageSize(bytes) {
+      if (bytes >= 1024 * 1024) {
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
       }
-      return payload;
+      return `${(bytes / 1024).toFixed(1)} KB`;
     }
 
     function saveToStorage(immediate = false) {
-      const payload = buildCleanCloudPayload();
-      const approxBytes = JSON.stringify(payload).length;
-      updateStorageIndicator(approxBytes);
+      updateStorageIndicator(calculateApproxBytes());
 
       // Jika belum login (Mode Tamu), simpan di memori sesi saja
       if (!state.user || !window.FirebaseCloud) {
@@ -2887,27 +3161,26 @@
       }
 
       setSyncStatus('syncing');
-      state.lastLocalSaveAt = payload.updatedAt;
 
       const executeCloudWrite = async () => {
+        state.cloudSaveTimer = null;
         if (!state.user || !window.FirebaseCloud) return;
-        const latestPayload = buildCleanCloudPayload();
-        if (JSON.stringify(latestPayload).length > 990000) {
-          setSyncStatus('error');
-          showToast('Ukuran data melebihi batas 1 MB Cloud Firestore. Hapus sebagian bookmark atau ekspor cadangan.');
-          return;
-        }
-        state.lastLocalSaveAt = latestPayload.updatedAt;
         try {
-          await window.FirebaseCloud.saveUserData(state.user.uid, latestPayload);
+          await window.FirebaseCloud.syncUserDataDiff(
+            state.user.uid,
+            state.folders,
+            state.bookmarks,
+            state.settings,
+            CLIENT_SESSION_ID
+          );
           state.lastSyncedAt = Date.now();
           setSyncStatus('synced');
-          updateStorageIndicator(JSON.stringify(latestPayload).length);
+          updateStorageIndicator(calculateApproxBytes());
         } catch (err) {
-          console.error('Gagal menyimpan ke Firestore:', err);
+          console.error('Gagal menyimpan ke Firestore (Multi-Dokumen):', err);
           setSyncStatus('error');
           if (err?.code === 'permission-denied') {
-            showToast('Akses Firestore ditolak (permission-denied). Periksa Firestore Rules di Firebase Console.');
+            showToast('Akses Firestore ditolak. Pastikan Anda sudah memperbarui Firestore Rules untuk struktur multi-dokumen.');
           } else {
             showToast('Gagal menyinkronkan ke Cloud. Periksa koneksi internet Anda.');
           }
@@ -3225,18 +3498,13 @@
 
     function updateStorageIndicator(byteLength) {
       if (typeof byteLength !== 'number') {
-        byteLength = JSON.stringify({
-          folders: state.folders,
-          bookmarks: state.bookmarks,
-          settings: state.settings
-        }).length;
+        byteLength = calculateApproxBytes();
       }
       const totalItems = state.folders.length + state.bookmarks.length;
-      const kb = (byteLength / 1024).toFixed(1);
-      const maxBytes = 1024 * 1024; // Batas 1 MB per dokumen Firestore
+      const maxBytes = 1024 * 1024 * 1024; // Kapasitas 1 GB (Spark Plan Multi-Dokumen)
       const pct = Math.min(100, Math.max(totalItems > 0 ? 2 : 0, (byteLength / maxBytes) * 100));
       document.getElementById('storageCountText').textContent = `${totalItems} item`;
-      document.getElementById('storageSizeText').textContent = `${kb} KB`;
+      document.getElementById('storageSizeText').textContent = formatStorageSize(byteLength);
       document.getElementById('storageBarFill').style.width = `${pct}%`;
     }
 
@@ -3739,7 +4007,13 @@
             state.cloudSaveTimer = null;
             if (state.user && window.FirebaseCloud) {
               try {
-                await window.FirebaseCloud.saveUserData(state.user.uid, buildCleanCloudPayload());
+                await window.FirebaseCloud.syncUserDataDiff(
+                  state.user.uid,
+                  state.folders,
+                  state.bookmarks,
+                  state.settings,
+                  CLIENT_SESSION_ID
+                );
               } catch (e) {
                 console.error(e);
               }
@@ -3780,9 +4054,16 @@
     function startFirebaseAuthListener() {
       if (!window.FirebaseCloud) return;
 
-      window.FirebaseCloud.onAuthChange((user) => {
+      window.FirebaseCloud.onAuthChange(async (user) => {
         if (user) {
-          const hadGuestData = state.guestMode && (state.folders.length > 0 || state.bookmarks.length > 0);
+          const pendingGuest = state.guestMode && (state.folders.length > 0 || state.bookmarks.length > 0)
+            ? {
+                folders: JSON.parse(JSON.stringify(state.folders)),
+                bookmarks: JSON.parse(JSON.stringify(state.bookmarks)),
+                settings: JSON.parse(JSON.stringify(state.settings))
+              }
+            : null;
+
           state.user = user;
           state.guestMode = false;
           state.hasInitializedCloud = false;
@@ -3790,38 +4071,59 @@
           setSyncStatus('syncing');
           renderAll();
 
+          // Jalankan migrasi satu kali dari dokumen lama (bookmark_library/main) bila ada
+          const migrated = await window.FirebaseCloud.migrateLegacyDataIfNeeded(user.uid, CLIENT_SESSION_ID);
+          if (migrated) {
+            showToast('Data lama Anda berhasil dimigrasi ke struktur Multi-Dokumen (kapasitas 1 GB)!');
+          }
+
           window.FirebaseCloud.subscribeUserData(
             user.uid,
-            (remoteData) => {
-              if (remoteData) {
-                // Hindari menimpa perubahan lokal yang baru saja dikirim oleh tab ini
-                const isOwnRecentWrite =
-                  remoteData.clientSessionId === CLIENT_SESSION_ID &&
-                  remoteData.updatedAt &&
-                  remoteData.updatedAt <= state.lastLocalSaveAt;
-
-                if (!isOwnRecentWrite || !state.hasInitializedCloud) {
-                  state.folders = Array.isArray(remoteData.folders) ? remoteData.folders : [];
-                  state.bookmarks = Array.isArray(remoteData.bookmarks) ? remoteData.bookmarks : [];
-                  if (remoteData.settings && typeof remoteData.settings === 'object') {
-                    state.settings = { ...DEFAULT_SETTINGS, ...remoteData.settings };
-                  }
-                  if (state.currentFolderId && !state.folders.some(f => f.id === state.currentFolderId)) {
-                    state.currentFolderId = null;
-                  }
+            {
+              onFolders(remoteFolders, isFirst) {
+                if (!isFirst && state.cloudSaveTimer) return;
+                state.folders = remoteFolders;
+                if (state.currentFolderId && !state.folders.some(f => f.id === state.currentFolderId)) {
+                  state.currentFolderId = null;
                 }
+                if (state.hasInitializedCloud) {
+                  state.lastSyncedAt = Date.now();
+                  setSyncStatus('synced');
+                  renderAll();
+                }
+              },
+              onBookmarks(remoteBookmarks, isFirst) {
+                if (!isFirst && state.cloudSaveTimer) return;
+                state.bookmarks = remoteBookmarks;
+                if (state.hasInitializedCloud) {
+                  state.lastSyncedAt = Date.now();
+                  setSyncStatus('synced');
+                  renderAll();
+                }
+              },
+              onSettings(remoteSettings, isFirst) {
+                if (!isFirst && state.cloudSaveTimer) return;
+                if (remoteSettings) {
+                  state.settings = { ...DEFAULT_SETTINGS, ...remoteSettings };
+                }
+                if (state.hasInitializedCloud) {
+                  state.lastSyncedAt = Date.now();
+                  setSyncStatus('synced');
+                  renderAll();
+                }
+              },
+              onInitialReady() {
                 state.hasInitializedCloud = true;
-                state.lastSyncedAt = Date.now();
-                setSyncStatus('synced');
-                renderAll();
-              } else {
-                // Dokumen Cloud belum ada (akun baru)
-                state.hasInitializedCloud = true;
-                if (hadGuestData) {
+                // Jika sebelumnya ada data di Mode Tamu dan Cloud masih kosong, unggah ke Cloud
+                if (pendingGuest && state.folders.length === 0 && state.bookmarks.length === 0) {
+                  state.folders = pendingGuest.folders;
+                  state.bookmarks = pendingGuest.bookmarks;
+                  state.settings = { ...DEFAULT_SETTINGS, ...pendingGuest.settings };
                   saveToStorage(true);
                   showToast('Data Mode Tamu berhasil dipindahkan ke Cloud Anda!');
                 } else {
-                  saveToStorage(true);
+                  state.lastSyncedAt = Date.now();
+                  setSyncStatus('synced');
                 }
                 renderAll();
               }
@@ -3829,7 +4131,7 @@
             (error) => {
               setSyncStatus('error');
               if (error?.code === 'permission-denied') {
-                showToast('Firestore Rules menolak akses. Pastikan aturan Firestore mengizinkan pengguna yang login.');
+                showToast('Firestore Rules menolak akses. Salin & terbitkan file firestore.rules terbaru di Firebase Console.');
               } else {
                 showToast('Gagal memuat data dari Cloud Firestore.');
               }
@@ -4690,7 +4992,7 @@
           : 'Baru saja';
         infoEl.innerHTML = `
           Masuk sebagai <strong>${escapeHtml(displayName)}</strong> (${escapeHtml(state.user.email || '')})<br>
-          <span style="font-size:11.5px;color:var(--text-muted);">ID Pengguna: ${escapeHtml(state.user.uid)} • Terakhir sinkron: ${escapeHtml(lastSyncStr)}</span>
+          <span style="font-size:11.5px;color:var(--text-muted);">Mode Penyimpanan: Multi-Dokumen (Kapasitas 1 GB) • Terakhir sinkron: ${escapeHtml(lastSyncStr)}</span>
         `;
         actionsEl.innerHTML = `
           <button class="btn btn-tonal btn-sm" onclick="syncNowToCloud()">Sinkronkan Sekarang</button>
@@ -4854,8 +5156,32 @@
           pushUndoSnapshot();
 
           if (state.importMode === 'replace') {
-            state.folders = importedFolders;
-            state.bookmarks = importedBookmarks;
+            const folderIdRemap = new Map();
+            state.folders = importedFolders.map(f => {
+              const safeId = uid('fld');
+              folderIdRemap.set(f.id, safeId);
+              return {
+                id: safeId,
+                name: f.name || 'Folder',
+                parentId: f.parentId || null,
+                color: f.color || FOLDER_COLORS[0],
+                createdAt: f.createdAt || Date.now()
+              };
+            });
+            state.folders.forEach(f => {
+              f.parentId = f.parentId ? (folderIdRemap.get(f.parentId) || null) : null;
+            });
+            state.bookmarks = importedBookmarks.map(b => ({
+              id: uid('bm'),
+              title: b.title || b.url,
+              url: b.url,
+              folderId: b.folderId ? (folderIdRemap.get(b.folderId) || null) : null,
+              notes: b.notes || '',
+              favorite: !!b.favorite,
+              readLater: !!b.readLater,
+              icon: b.icon || '',
+              createdAt: b.createdAt || Date.now()
+            }));
             if (importedSettings) state.settings = { ...DEFAULT_SETTINGS, ...importedSettings };
             state.currentFolderId = null;
           } else {
