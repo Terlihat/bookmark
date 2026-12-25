@@ -436,14 +436,332 @@
       justify-content: space-between;
     }
 
+    /* Kartu Akun & Status Sinkronisasi Cloud di Sidebar */
+    .sidebar-account {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .account-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent-container);
+      color: var(--accent-on-container);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .account-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .account-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .account-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .account-email {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .sync-dot.synced { background: var(--success); box-shadow: 0 0 8px rgba(109, 213, 140, 0.5); }
+    .sync-dot.syncing { background: var(--warning); animation: pulseDot 1s infinite; }
+    .sync-dot.error { background: var(--danger-strong); }
+
+    /* Halaman Login & Register (Material 3 Dark) */
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(168, 199, 250, 0.12), transparent 42%),
+        radial-gradient(circle at 82% 82%, rgba(0, 74, 119, 0.22), transparent 48%),
+        var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .auth-screen.hidden { display: none; }
+
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-modal);
+      padding: 28px 26px 24px;
+      animation: modalIn 200ms cubic-bezier(0.2, 0, 0, 1);
+      margin: auto;
+    }
+
+    .auth-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .auth-brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent-container), #0b57d0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-on-container);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      margin-bottom: 12px;
+    }
+    .auth-brand h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .auth-brand p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      margin-bottom: 18px;
+    }
+    .auth-tab {
+      padding: 9px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background var(--transition), color var(--transition);
+    }
+    .auth-tab.active {
+      background: var(--accent-container);
+      color: var(--accent-on-container);
+      font-weight: 600;
+    }
+
+    .auth-alert {
+      display: none;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .auth-alert.visible { display: block; }
+    .auth-alert.error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: rgba(242, 184, 181, 0.28);
+    }
+    .auth-alert.success {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: rgba(109, 213, 140, 0.28);
+    }
+
+    .auth-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .auth-input-wrap .form-input {
+      padding-right: 40px;
+    }
+    .auth-eye-btn {
+      position: absolute;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+    .auth-eye-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    .auth-forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -8px;
+      margin-bottom: 14px;
+    }
+    .auth-link-btn {
+      font-size: 12.5px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .auth-link-btn:hover { text-decoration: underline; }
+
+    .auth-submit-btn {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 14px;
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0 14px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    .btn-google {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10.5px 16px;
+      border-radius: var(--radius-pill);
+      background: #282a2c;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background var(--transition), border-color var(--transition), transform 100ms;
+    }
+    .btn-google:hover:not(:disabled) {
+      background: #33363a;
+      border-color: #5f6368;
+    }
+    .btn-google:active { transform: scale(0.985); }
+    .btn-google:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .auth-guest-wrap {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .auth-loading-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 12px;
+      gap: 14px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(168, 199, 250, 0.22);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 750ms linear infinite;
+    }
+    .spinner-sm {
+      width: 16px;
+      height: 16px;
+      border-width: 2px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Overlay Mobile Sidebar */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(2px);
+      z-index: 35;
+    }
+    .sidebar-overlay.open { display: block; }
+
     /* Kolom Utama */
     .main-column {
       flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      min-width: 0;
       height: 100%;
-      padding: 0 14px 14px 0;
+      padding: 0 12px 12px 0;
     }
 
     /* Topbar */
@@ -453,7 +771,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 10px 4px;
+      padding: 8px 4px;
     }
 
     .hamburger-btn {
@@ -470,64 +788,69 @@
 
     .search-box {
       flex: 1;
-      max-width: 680px;
-      height: 44px;
-      background: var(--bg-surface-3);
-      border-radius: var(--radius-pill);
+      max-width: 620px;
       display: flex;
       align-items: center;
-      padding: 0 16px;
       gap: 10px;
+      height: 46px;
+      padding: 0 14px 0 16px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-3);
       border: 1px solid transparent;
+      color: var(--text-secondary);
       transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
     }
     .search-box:focus-within {
-      background: var(--bg-surface-2);
-      border-color: var(--accent);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      background: #2f3134;
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      color: var(--text-primary);
     }
-    .search-box svg { color: var(--text-secondary); flex-shrink: 0; }
 
     .search-input {
       flex: 1;
+      min-width: 0;
       background: transparent;
       border: none;
       outline: none;
       color: var(--text-primary);
       font-size: 14px;
-      min-width: 0;
     }
     .search-input::placeholder { color: var(--text-muted); }
 
     .search-clear {
       display: none;
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       align-items: center;
       justify-content: center;
-      color: var(--text-secondary);
+      color: var(--text-muted);
+      flex-shrink: 0;
     }
     .search-clear.visible { display: inline-flex; }
     .search-clear:hover { background: var(--bg-hover); color: var(--text-primary); }
 
     .kbd-hint {
       font-size: 11px;
+      font-weight: 600;
       color: var(--text-muted);
       border: 1px solid var(--border-strong);
-      border-radius: 5px;
+      border-radius: 6px;
       padding: 1px 6px;
+      line-height: 1.4;
       flex-shrink: 0;
     }
 
     .topbar-actions {
+      margin-left: auto;
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-left: auto;
       flex-shrink: 0;
     }
 
+    /* Tombol Material 3 */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -537,10 +860,10 @@
       border-radius: var(--radius-pill);
       font-size: 13.5px;
       font-weight: 500;
-      transition: background var(--transition), color var(--transition), border-color var(--transition), transform 100ms;
       white-space: nowrap;
+      transition: background var(--transition), color var(--transition), transform 100ms, opacity var(--transition);
     }
-    .btn:active { transform: scale(0.98); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-primary {
@@ -561,67 +884,75 @@
       background: transparent;
       color: var(--text-secondary);
     }
-    .btn-ghost:hover:not(:disabled) { background: var(--bg-surface-3); color: var(--text-primary); }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-surface-3);
+      color: var(--text-primary);
+    }
 
     .btn-danger {
       background: var(--danger-bg);
       color: var(--danger);
       border: 1px solid rgba(242, 184, 181, 0.25);
     }
-    .btn-danger:hover:not(:disabled) { background: rgba(242, 184, 181, 0.24); }
-
-    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
-
-    .view-toggle {
-      display: inline-flex;
-      background: var(--bg-surface-3);
-      border-radius: var(--radius-pill);
-      padding: 3px;
-      border: 1px solid var(--border-subtle);
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(228, 105, 98, 0.28);
+      color: #ffdada;
     }
 
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+
+    /* Toggle Grid / List */
+    .view-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+    }
     .view-toggle-btn {
-      width: 34px;
+      width: 32px;
       height: 30px;
       border-radius: var(--radius-pill);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-secondary);
+      color: var(--text-muted);
       transition: background var(--transition), color var(--transition);
     }
+    .view-toggle-btn:hover { color: var(--text-primary); }
     .view-toggle-btn.active {
       background: var(--accent-container);
       color: var(--accent-on-container);
     }
-    .view-toggle-btn:hover:not(.active) { color: var(--text-primary); }
 
-    /* Surface Panel Utama (#131314) */
+    /* Surface Utama */
     .main-surface {
       flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
       background: var(--bg-surface);
       border-radius: var(--radius-lg);
       border: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
       overflow: hidden;
-      position: relative;
     }
 
-    /* Header Surface: Breadcrumbs & Filter */
     .surface-header {
-      padding: 16px 22px 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding: 18px 24px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
       flex-shrink: 0;
     }
 
     .breadcrumb-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
       margin-bottom: 12px;
-      flex-wrap: wrap;
+      min-height: 30px;
     }
 
     .breadcrumbs {
@@ -630,36 +961,38 @@
       flex-wrap: wrap;
       gap: 4px;
       font-size: 20px;
-      font-weight: 500;
+      font-weight: 600;
+      letter-spacing: -0.02em;
       color: var(--text-primary);
     }
 
     .crumb-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      margin-left: -6px;
-      border-radius: var(--radius-pill);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
       color: var(--text-secondary);
       transition: background var(--transition), color var(--transition);
-      cursor: pointer;
     }
     .crumb-item:hover { background: var(--bg-surface-3); color: var(--text-primary); }
-    .crumb-item.current { color: var(--text-primary); font-weight: 600; }
+    .crumb-item.current { color: var(--text-primary); }
     .crumb-item.drag-over {
       background: var(--bg-selected-soft);
       outline: 2px dashed var(--accent);
       color: var(--accent);
     }
-    .crumb-sep { color: var(--text-muted); display: inline-flex; }
+
+    .crumb-sep {
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+    }
 
     .surface-tools {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
       flex-wrap: wrap;
+      gap: 10px;
     }
 
     .filter-chips {
@@ -677,12 +1010,15 @@
       border-radius: var(--radius-sm);
       font-size: 13px;
       font-weight: 500;
-      border: 1px solid var(--border-strong);
       color: var(--text-secondary);
       background: transparent;
+      border: 1px solid var(--border-strong);
       transition: background var(--transition), color var(--transition), border-color var(--transition);
     }
-    .chip:hover { background: var(--bg-surface-3); color: var(--text-primary); }
+    .chip:hover {
+      background: var(--bg-surface-3);
+      color: var(--text-primary);
+    }
     .chip.active {
       background: var(--accent-container);
       color: var(--accent-on-container);
@@ -697,28 +1033,28 @@
 
     .sort-select {
       background: var(--bg-surface-2);
-      color: var(--text-secondary);
+      color: var(--text-primary);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
       font-size: 12.5px;
       outline: none;
       cursor: pointer;
     }
-    .sort-select:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .sort-select:focus { border-color: var(--accent); }
 
-    /* Bilah Aksi Seleksi (Multi-Select Bar) */
+    /* Bilah Aksi Multi-Seleksi */
     .selection-bar {
       display: none;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
-      padding: 10px 22px;
+      padding: 10px 24px;
       background: var(--accent-container);
       color: var(--accent-on-container);
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      flex-wrap: wrap;
-      animation: slideDown 150ms ease-out;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
     }
     .selection-bar.visible { display: flex; }
 
@@ -726,10 +1062,9 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 600;
       font-size: 13.5px;
+      font-weight: 600;
     }
-
     .selection-hint {
       font-size: 12px;
       font-weight: 400;
@@ -747,40 +1082,42 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: var(--radius-pill);
       font-size: 12.5px;
       font-weight: 500;
-      background: rgba(0, 0, 0, 0.25);
       color: var(--accent-on-container);
+      background: rgba(255, 255, 255, 0.12);
       transition: background var(--transition);
     }
-    .sel-btn:hover { background: rgba(0, 0, 0, 0.42); }
-    .sel-btn.danger { background: rgba(228, 105, 98, 0.28); color: #ffd9d6; }
-    .sel-btn.danger:hover { background: rgba(228, 105, 98, 0.48); }
+    .sel-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .sel-btn.danger {
+      background: rgba(228, 105, 98, 0.28);
+      color: #ffdada;
+    }
+    .sel-btn.danger:hover { background: rgba(228, 105, 98, 0.45); }
 
-    /* Area Konten Utama */
+    /* Area Konten Scroll */
     .content-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 18px 22px 48px;
-      position: relative;
+      padding: 20px 24px 64px;
     }
 
     .section-block { margin-bottom: 26px; }
+    .section-block:last-child { margin-bottom: 0; }
 
     .section-title {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
     }
 
     /* Grid Folder */
@@ -800,7 +1137,7 @@
       border: 1px solid var(--border-subtle);
       cursor: pointer;
       transition: background var(--transition), border-color var(--transition), transform 120ms;
-      position: relative;
+      min-width: 0;
     }
     .folder-card:hover {
       background: var(--bg-surface-3);
@@ -809,26 +1146,29 @@
     .folder-card.drag-over {
       background: var(--bg-selected-soft);
       border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent);
-      transform: scale(1.015);
+      outline: 2px dashed var(--accent);
+      outline-offset: -2px;
     }
     .folder-card.dragging { opacity: 0.45; }
 
     .folder-icon-wrap {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255,255,255,0.05);
       flex-shrink: 0;
     }
 
-    .folder-meta { flex: 1; min-width: 0; }
+    .folder-meta {
+      flex: 1;
+      min-width: 0;
+    }
     .folder-name {
       font-size: 13.5px;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-primary);
       white-space: nowrap;
       overflow: hidden;
@@ -840,48 +1180,33 @@
       margin-top: 1px;
     }
 
-    .card-menu-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-muted);
-      opacity: 0.72;
-      flex-shrink: 0;
-      transition: background var(--transition), color var(--transition), opacity var(--transition);
-    }
-    .folder-card:hover .card-menu-btn,
-    .bookmark-card:hover .card-menu-btn { opacity: 1; }
-    .card-menu-btn:hover { background: rgba(255,255,255,0.12); color: var(--text-primary); }
-
-    /* Grid & Daftar Bookmark */
+    /* Grid & List Bookmark */
     .bookmarks-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
       gap: 12px;
     }
 
-    .density-compact .bookmarks-grid {
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 8px;
+    .bookmarks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .bookmark-card {
+      position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 13px 14px;
+      gap: 12px;
+      padding: 14px;
       border-radius: var(--radius-md);
       background: var(--bg-surface-2);
       border: 1px solid var(--border-subtle);
       cursor: pointer;
-      transition: background var(--transition), border-color var(--transition), box-shadow var(--transition), transform 120ms;
-      position: relative;
+      transition: background var(--transition), border-color var(--transition), box-shadow var(--transition), opacity var(--transition);
       min-width: 0;
     }
-    .density-compact .bookmark-card { padding: 10px 12px; }
     .bookmark-card:hover {
       background: var(--bg-surface-3);
       border-color: var(--border-strong);
@@ -891,111 +1216,123 @@
       border-color: var(--accent);
       box-shadow: inset 0 0 0 1px var(--accent);
     }
-    .bookmark-card.dragging { opacity: 0.45; }
+    .bookmark-card.dragging { opacity: 0.4; }
+
+    .bookmarks-list .bookmark-card {
+      flex-direction: row;
+      align-items: center;
+      padding: 10px 14px;
+      gap: 12px;
+    }
+    .bookmarks-list .bm-top { flex: 1; min-width: 0; }
+    .bookmarks-list .bm-footer {
+      border-top: none;
+      padding-top: 0;
+      flex-shrink: 0;
+    }
 
     .bm-top {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: 10px;
       min-width: 0;
     }
 
-    /* Checkbox Seleksi */
     .bm-checkbox {
-      width: 18px;
-      height: 18px;
-      border-radius: 5px;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
       border: 1.5px solid var(--border-strong);
       background: var(--bg-surface);
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      color: var(--accent-on);
       flex-shrink: 0;
-      margin-top: 2px;
       opacity: 0;
-      transition: opacity 140ms, background 140ms, border-color 140ms;
-      cursor: pointer;
+      transition: opacity var(--transition), background var(--transition), border-color var(--transition);
     }
     .bookmark-card:hover .bm-checkbox,
     .bookmark-card.selected .bm-checkbox,
-    .select-mode .bm-checkbox {
+    .main-surface.select-mode .bm-checkbox {
       opacity: 1;
     }
     .bookmark-card.selected .bm-checkbox {
       background: var(--accent);
       border-color: var(--accent);
-      color: var(--accent-on);
     }
 
     .bm-favicon-wrap {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: rgba(255,255,255,0.06);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       overflow: hidden;
     }
-    .bm-favicon-wrap img { width: 18px; height: 18px; object-fit: contain; }
-    .hide-favicons .bm-favicon-wrap { display: none; }
+    .bm-favicon-wrap img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+    }
 
-    .bm-info { flex: 1; min-width: 0; }
+    .bm-info {
+      flex: 1;
+      min-width: 0;
+    }
     .bm-title {
       font-size: 13.5px;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-primary);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      white-space: nowrap;
       overflow: hidden;
-      word-break: break-word;
+      text-overflow: ellipsis;
     }
     .bm-url {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-top: 3px;
+      margin-top: 2px;
     }
-    .hide-urls .bm-url { display: none; }
 
     .bm-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 10px;
+      gap: 8px;
       padding-top: 8px;
-      border-top: 1px solid rgba(255,255,255,0.05);
-      gap: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
     }
-    .density-compact .bm-footer { margin-top: 7px; padding-top: 6px; }
 
     .bm-folder-pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       font-size: 11px;
-      color: var(--text-muted);
-      background: rgba(255,255,255,0.05);
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.06);
       padding: 2px 8px;
-      border-radius: 99px;
-      max-width: 135px;
+      border-radius: var(--radius-pill);
+      max-width: 130px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .bm-quick-actions {
+      margin-left: auto;
       display: flex;
       align-items: center;
       gap: 2px;
-      margin-left: auto;
     }
 
-    .icon-action-btn {
+    .icon-action-btn,
+    .card-menu-btn {
       width: 28px;
       height: 28px;
       border-radius: 50%;
@@ -1003,55 +1340,42 @@
       align-items: center;
       justify-content: center;
       color: var(--text-muted);
+      flex-shrink: 0;
       transition: background var(--transition), color var(--transition);
     }
-    .icon-action-btn:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
-    .icon-action-btn.fav-active { color: #fdd663; }
+    .icon-action-btn:hover,
+    .card-menu-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+    .icon-action-btn.fav-active { color: var(--warning); }
     .icon-action-btn.rl-active { color: var(--accent); }
 
-    /* Tampilan Daftar (List) */
-    .bookmarks-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .bookmarks-list .bookmark-card {
-      flex-direction: row;
-      align-items: center;
-      padding: 9px 12px;
-      gap: 12px;
-    }
-    .bookmarks-list .bm-top { flex: 1; align-items: center; }
-    .bookmarks-list .bm-title { -webkit-line-clamp: 1; }
-    .bookmarks-list .bm-footer {
-      margin-top: 0;
-      padding-top: 0;
-      border-top: none;
-      flex-shrink: 0;
-    }
+    /* Pengaturan Kepadatan, Favicon, URL */
+    .main-surface.density-compact .bookmark-card { padding: 10px 12px; gap: 8px; }
+    .main-surface.density-compact .folder-card { padding: 9px 10px 9px 12px; }
+    .main-surface.density-compact .bm-favicon-wrap { width: 28px; height: 28px; }
+    .main-surface.hide-favicons .bm-favicon-wrap { display: none; }
+    .main-surface.hide-urls .bm-url { display: none; }
 
     /* Empty State */
     .empty-state {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      max-width: 440px;
+      margin: 56px auto;
       text-align: center;
-      padding: 64px 20px;
-      max-width: 480px;
-      margin: 0 auto;
+      padding: 24px;
     }
     .empty-illustration {
-      width: 72px;
-      height: 72px;
-      border-radius: 22px;
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      margin: 0 auto 18px;
       background: var(--bg-surface-2);
       border: 1px solid var(--border-subtle);
+      color: var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--accent);
-      margin-bottom: 18px;
     }
     .empty-state h3 {
       font-size: 18px;
@@ -1062,48 +1386,47 @@
     .empty-state p {
       font-size: 13.5px;
       color: var(--text-muted);
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       line-height: 1.55;
     }
     .empty-actions {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       justify-content: center;
+      flex-wrap: wrap;
       gap: 10px;
     }
 
-    /* Custom Drag Ghost Badge */
+    /* Drag Ghost */
     .drag-ghost {
       position: fixed;
-      top: -999px;
-      left: -999px;
-      padding: 10px 16px;
-      border-radius: var(--radius-pill);
-      background: var(--accent-container);
-      color: var(--accent-on-container);
-      font-size: 13px;
-      font-weight: 600;
+      top: -9999px;
+      left: -9999px;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-      border: 1px solid var(--accent);
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: var(--accent-on);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
       pointer-events: none;
-      z-index: 9999;
     }
 
     /* Context Menu Klik Kanan */
     .context-menu {
       position: fixed;
-      min-width: 224px;
-      max-width: 290px;
+      z-index: 300;
+      min-width: 230px;
+      max-width: 280px;
       background: #282a2c;
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-menu);
       padding: 6px;
-      z-index: 300;
       display: none;
-      animation: fadeScale 110ms ease-out;
+      animation: fadeScale 120ms ease-out;
     }
     .context-menu.open { display: block; }
 
@@ -1111,12 +1434,12 @@
       padding: 6px 10px 8px;
       font-size: 11.5px;
       font-weight: 600;
-      color: var(--accent);
-      border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: 4px;
+      color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 4px;
     }
 
     .ctx-item {
@@ -1124,7 +1447,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 8.5px 10px;
+      padding: 8px 10px;
       border-radius: var(--radius-sm);
       color: var(--text-primary);
       font-size: 13px;
@@ -1133,14 +1456,15 @@
     }
     .ctx-item:hover { background: var(--bg-hover); }
     .ctx-item svg { color: var(--text-secondary); flex-shrink: 0; }
-    .ctx-item .ctx-shortcut {
+    .ctx-item.danger { color: var(--danger); }
+    .ctx-item.danger svg { color: var(--danger); }
+    .ctx-item.danger:hover { background: var(--danger-bg); }
+
+    .ctx-shortcut {
       margin-left: auto;
       font-size: 11px;
       color: var(--text-muted);
     }
-    .ctx-item.danger { color: var(--danger); }
-    .ctx-item.danger svg { color: var(--danger); }
-    .ctx-item.danger:hover { background: var(--danger-bg); }
 
     .ctx-divider {
       height: 1px;
@@ -1148,25 +1472,26 @@
       margin: 5px 4px;
     }
 
-    /* Sistem Popup Modal */
+    /* ================= POPUP MODALS ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
+      z-index: 400;
       background: rgba(0, 0, 0, 0.62);
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(3px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 200;
+      padding: 18px;
     }
     .modal-backdrop.open { display: flex; }
 
     .modal-dialog {
       width: 100%;
-      max-width: 520px;
-      max-height: 88vh;
-      background: #232527;
+      max-width: 480px;
+      max-height: calc(100vh - 36px);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-xl);
       box-shadow: var(--shadow-modal);
       display: flex;
@@ -1175,13 +1500,14 @@
       animation: modalIn 170ms cubic-bezier(0.2, 0, 0, 1);
     }
     .modal-dialog.modal-lg { max-width: 640px; }
-    .modal-dialog.modal-sm { max-width: 420px; }
+    .modal-dialog.modal-sm { max-width: 410px; }
 
     .modal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 20px 24px 14px;
+      gap: 12px;
+      padding: 18px 22px 14px;
       border-bottom: 1px solid var(--border-subtle);
       flex-shrink: 0;
     }
@@ -1190,10 +1516,11 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .modal-title {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 600;
       color: var(--text-primary);
     }
@@ -1206,11 +1533,12 @@
       align-items: center;
       justify-content: center;
       color: var(--text-secondary);
+      flex-shrink: 0;
     }
     .modal-close:hover { background: var(--bg-hover); color: var(--text-primary); }
 
     .modal-body {
-      padding: 20px 24px;
+      padding: 18px 22px;
       overflow-y: auto;
       flex: 1;
     }
@@ -1220,13 +1548,15 @@
       align-items: center;
       justify-content: flex-end;
       gap: 10px;
-      padding: 14px 24px 18px;
+      padding: 14px 22px 18px;
       border-top: 1px solid var(--border-subtle);
       flex-shrink: 0;
     }
 
     /* Form Controls */
-    .form-group { margin-bottom: 16px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group:last-child { margin-bottom: 0; }
+
     .form-label {
       display: block;
       font-size: 12.5px;
@@ -1234,35 +1564,45 @@
       color: var(--text-secondary);
       margin-bottom: 6px;
     }
-    .form-input, .form-select, .form-textarea {
+
+    .form-input,
+    .form-select,
+    .form-textarea {
       width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
       color: var(--text-primary);
       font-size: 13.5px;
       outline: none;
-      transition: border-color var(--transition);
+      transition: border-color var(--transition), box-shadow var(--transition);
     }
-    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--bg-selected-soft);
+    }
+    .form-textarea { resize: vertical; }
 
     .checkbox-row {
       display: flex;
       align-items: center;
-      gap: 16px;
-      margin-top: 6px;
+      gap: 18px;
       flex-wrap: wrap;
+      margin-top: 6px;
     }
+
     .check-label {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       font-size: 13px;
-      color: var(--text-primary);
+      color: var(--text-secondary);
       cursor: pointer;
     }
-    .check-label input[type="checkbox"] {
+    .check-label input {
       width: 16px;
       height: 16px;
       accent-color: var(--accent);
@@ -1270,66 +1610,114 @@
     }
 
     /* Color Swatches */
-    .color-swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+    .color-swatches {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .color-swatch {
-      width: 30px;
-      height: 30px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: 2px solid transparent;
-      cursor: pointer;
       transition: transform 120ms, border-color 120ms;
     }
     .color-swatch:hover { transform: scale(1.1); }
     .color-swatch.active {
-      border-color: #fff;
-      box-shadow: 0 0 0 2px var(--bg-surface);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px var(--bg-surface-2);
       transform: scale(1.1);
     }
 
-    /* Kartu di dalam Popup */
-    .popup-card {
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border-subtle);
+    /* Daftar Folder Tujuan di Modal Pindahkan */
+    .move-folder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 6px;
       border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+    .move-folder-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      text-align: left;
+      transition: background var(--transition), color var(--transition);
+    }
+    .move-folder-option:hover:not(:disabled) {
+      background: var(--bg-surface-3);
+      color: var(--text-primary);
+    }
+    .move-folder-option.selected {
+      background: var(--accent-container);
+      color: var(--accent-on-container);
+      font-weight: 500;
+    }
+    .move-folder-option:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Popup Card (Pengaturan, Cadangkan, Bersihkan) */
+    .popup-card {
       padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
       margin-bottom: 14px;
     }
     .popup-card:last-child { margin-bottom: 0; }
+
     .popup-card-title {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 600;
       color: var(--text-primary);
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      margin-bottom: 6px;
     }
     .popup-card-desc {
       font-size: 12.5px;
       color: var(--text-muted);
-      margin-bottom: 14px;
       line-height: 1.5;
+      margin-bottom: 14px;
     }
 
-    /* Switch Pengaturan */
     .setting-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 16px;
       padding: 11px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+      border-top: 1px solid var(--border-subtle);
     }
-    .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .setting-row:first-child { padding-top: 0; }
+    .setting-row:first-of-type { border-top: none; padding-top: 4px; }
+    .setting-row:last-child { padding-bottom: 0; }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
     .setting-info strong {
-      display: block;
       font-size: 13.5px;
       font-weight: 500;
       color: var(--text-primary);
     }
-    .setting-info span { font-size: 12px; color: var(--text-muted); }
+    .setting-info span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
 
+    /* Toggle Switch */
     .switch {
       position: relative;
       display: inline-block;
@@ -1341,71 +1729,84 @@
     .switch-slider {
       position: absolute;
       inset: 0;
-      background: #444746;
-      border-radius: 99px;
       cursor: pointer;
-      transition: background 180ms;
+      background: var(--bg-surface-3);
+      border: 1px solid var(--border-strong);
+      border-radius: 99px;
+      transition: background var(--transition), border-color var(--transition);
     }
     .switch-slider::before {
       content: "";
       position: absolute;
-      width: 18px;
       height: 18px;
-      left: 3px;
-      top: 3px;
+      width: 18px;
+      left: 2px;
+      bottom: 2px;
+      background: var(--text-secondary);
       border-radius: 50%;
-      background: #e3e3e3;
-      transition: transform 180ms;
+      transition: transform var(--transition), background var(--transition);
     }
-    .switch input:checked + .switch-slider { background: var(--accent); }
+    .switch input:checked + .switch-slider {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
     .switch input:checked + .switch-slider::before {
       transform: translateX(20px);
       background: var(--accent-on);
     }
 
-    /* Dropzone Impor */
+    /* Mode Impor & Dropzone */
+    .mode-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .mode-pill {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 500;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
+    }
+    .mode-pill.active {
+      background: var(--accent-container);
+      color: var(--accent-on-container);
+      border-color: transparent;
+    }
+
     .import-dropzone {
-      border: 1.5px dashed var(--border-strong);
+      border: 2px dashed var(--border-strong);
       border-radius: var(--radius-md);
-      padding: 22px 16px;
+      padding: 26px 18px;
       text-align: center;
-      background: rgba(255,255,255,0.02);
       cursor: pointer;
+      background: rgba(255, 255, 255, 0.02);
       transition: border-color var(--transition), background var(--transition);
     }
-    .import-dropzone:hover, .import-dropzone.drag-over {
+    .import-dropzone:hover,
+    .import-dropzone.drag-over {
       border-color: var(--accent);
       background: var(--bg-selected-soft);
     }
 
-    .mode-pills { display: flex; gap: 8px; margin-bottom: 12px; }
-    .mode-pill {
-      flex: 1;
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      text-align: center;
-      cursor: pointer;
+    /* Progress & Daftar Hasil Scan 404 */
+    .progress-wrap {
+      display: none;
+      margin-top: 14px;
     }
-    .mode-pill.active {
-      background: var(--accent-container);
-      border-color: var(--accent);
-      color: var(--accent-on-container);
-      font-weight: 600;
-    }
-
-    /* Progress Bar & Hasil Pindai 404 */
-    .progress-wrap { margin-top: 12px; display: none; }
     .progress-wrap.visible { display: block; }
+
     .progress-track {
       width: 100%;
       height: 6px;
-      background: var(--bg-surface-3);
       border-radius: 99px;
+      background: var(--bg-surface-3);
       overflow: hidden;
-      margin: 6px 0;
+      margin-top: 6px;
     }
     .progress-fill {
       height: 100%;
@@ -1418,29 +1819,31 @@
       margin-top: 12px;
       max-height: 210px;
       overflow-y: auto;
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
     .scan-item {
       display: flex;
       align-items: center;
       gap: 10px;
       padding: 8px 10px;
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-      font-size: 12.5px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
     }
-    .scan-item:last-child { border-bottom: none; }
     .scan-item-info { flex: 1; min-width: 0; }
     .scan-item-title {
+      font-size: 12.5px;
+      font-weight: 500;
       color: var(--text-primary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .scan-item-url {
-      color: var(--text-muted);
       font-size: 11px;
+      color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1448,123 +1851,66 @@
     .status-pill {
       font-size: 11px;
       font-weight: 600;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 99px;
       background: var(--danger-bg);
       color: var(--danger);
       flex-shrink: 0;
     }
 
-    /* Daftar Folder di Modal Pindahkan */
-    .move-folder-list {
-      max-height: 300px;
-      overflow-y: auto;
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      background: var(--bg-surface);
-      padding: 6px;
-    }
-    .move-folder-option {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      text-align: left;
-      transition: background var(--transition);
-    }
-    .move-folder-option:hover:not(:disabled) { background: var(--bg-surface-3); color: var(--text-primary); }
-    .move-folder-option.selected {
-      background: var(--accent-container);
-      color: var(--accent-on-container);
-      font-weight: 500;
-    }
-    .move-folder-option:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    /* Toast Notifikasi + Undo */
+    /* Toast Notifikasi */
     .toast-container {
       position: fixed;
-      bottom: 22px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 400;
+      z-index: 600;
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 8px;
       pointer-events: none;
+      max-width: calc(100vw - 24px);
     }
     .toast {
       pointer-events: auto;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 14px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
       background: #303235;
       color: var(--text-primary);
-      padding: 12px 18px;
-      border-radius: var(--radius-md);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255,255,255,0.08);
       font-size: 13.5px;
-      animation: toastUp 180ms ease-out;
-      max-width: 92vw;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      animation: toastIn 180ms ease-out;
     }
     .toast-undo {
       color: var(--accent);
       font-weight: 600;
-      padding: 4px 8px;
+      font-size: 13px;
+      padding: 2px 6px;
       border-radius: 6px;
     }
-    .toast-undo:hover { background: rgba(168, 199, 250, 0.14); }
+    .toast-undo:hover { background: var(--bg-selected-soft); }
 
-    /* Overlay Sidebar Mobile */
-    .sidebar-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      z-index: 35;
-    }
-    .sidebar-overlay.open { display: block; }
-
-    /* Animasi */
-    @keyframes fadeScale {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    @keyframes modalIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes slideDown {
-      from { opacity: 0; transform: translateY(-6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes toastUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Responsif Tablet & Smartphone */
-    @media (max-width: 900px) {
+    /* Responsif Tablet & Mobile */
+    @media (max-width: 960px) {
       .sidebar {
         position: fixed;
         top: 0;
         left: 0;
         bottom: 0;
         transform: translateX(-105%);
-        box-shadow: 8px 0 32px rgba(0, 0, 0, 0.55);
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.55);
       }
       .sidebar.open { transform: translateX(0); }
       .mobile-close-btn { display: inline-flex; }
       .hamburger-btn { display: inline-flex; }
-
-      .main-column { padding: 0 10px 10px 10px; }
-      .topbar { padding: 8px 0; gap: 8px; }
-      .kbd-hint { display: none; }
+      .main-column { padding: 0 8px 8px 8px; }
       .btn-text-desktop { display: none; }
-      .topbar-actions .btn { padding: 9px 12px; }
+      .kbd-hint { display: none; }
+      .topbar .btn { padding: 9px 11px; }
     }
 
     @media (max-width: 600px) {
@@ -1578,10 +1924,112 @@
       .modal-header { padding: 16px 18px 12px; }
       .modal-body { padding: 16px 18px; }
       .modal-footer { padding: 12px 18px 16px; }
+      .auth-card { padding: 22px 18px 20px; }
     }
   </style>
 </head>
 <body>
+  <!-- ================= HALAMAN LOGIN & REGISTER (FIREBASE AUTH) ================= -->
+  <section id="authScreen" class="auth-screen" aria-label="Halaman Masuk dan Daftar">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-brand-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/>
+          </svg>
+        </div>
+        <h1>BookmarkKu Cloud</h1>
+        <p>Masuk untuk menyinkronkan bookmark &amp; folder Anda di semua perangkat.</p>
+      </div>
+
+      <!-- Indikator Loading Awal Sesi Firebase -->
+      <div id="authLoadingState" class="auth-loading-box">
+        <div class="spinner"></div>
+        <span>Menghubungkan ke layanan Cloud...</span>
+      </div>
+
+      <!-- Konten Form Login / Register -->
+      <div id="authFormContainer" style="display:none;">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" id="tabLoginBtn" class="auth-tab active" onclick="switchAuthTab('login')">Masuk</button>
+          <button type="button" id="tabRegisterBtn" class="auth-tab" onclick="switchAuthTab('register')">Daftar</button>
+        </div>
+
+        <div id="authAlert" class="auth-alert" role="alert"></div>
+
+        <!-- Form Login Email & Password -->
+        <form id="loginForm" onsubmit="handleAuthLoginSubmit(event)">
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">Email</label>
+            <input id="loginEmail" class="form-input" type="email" placeholder="nama@email.com" autocomplete="email" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Kata Sandi</label>
+            <div class="auth-input-wrap">
+              <input id="loginPassword" class="form-input" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required />
+              <button type="button" class="auth-eye-btn" onclick="togglePasswordVisibility('loginPassword')" title="Tampilkan / Sembunyikan">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="auth-forgot-row">
+            <button type="button" class="auth-link-btn" onclick="handleForgotPassword()">Lupa kata sandi?</button>
+          </div>
+          <button type="submit" id="btnLoginSubmit" class="btn btn-primary auth-submit-btn">Masuk</button>
+        </form>
+
+        <!-- Form Register Email & Password -->
+        <form id="registerForm" style="display:none;" onsubmit="handleAuthRegisterSubmit(event)">
+          <div class="form-group">
+            <label class="form-label" for="regName">Nama Lengkap</label>
+            <input id="regName" class="form-input" type="text" placeholder="Contoh: Budi Santoso" autocomplete="name" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regEmail">Email</label>
+            <input id="regEmail" class="form-input" type="email" placeholder="nama@email.com" autocomplete="email" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regPassword">Kata Sandi (min. 6 karakter)</label>
+            <div class="auth-input-wrap">
+              <input id="regPassword" class="form-input" type="password" placeholder="Minimal 6 karakter" minlength="6" autocomplete="new-password" required />
+              <button type="button" class="auth-eye-btn" onclick="togglePasswordVisibility('regPassword')" title="Tampilkan / Sembunyikan">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regConfirmPassword">Konfirmasi Kata Sandi</label>
+            <div class="auth-input-wrap">
+              <input id="regConfirmPassword" class="form-input" type="password" placeholder="Ulangi kata sandi" minlength="6" autocomplete="new-password" required />
+              <button type="button" class="auth-eye-btn" onclick="togglePasswordVisibility('regConfirmPassword')" title="Tampilkan / Sembunyikan">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" id="btnRegisterSubmit" class="btn btn-primary auth-submit-btn">Daftar Akun Baru</button>
+        </form>
+
+        <div class="auth-divider">atau lanjutkan dengan</div>
+
+        <button type="button" id="btnGoogleAuth" class="btn-google" onclick="handleGoogleLogin()">
+          <svg width="18" height="18" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5.04c1.94 0 3.51.68 4.75 1.81l3.51-3.51C18.08 1.29 15.27 0 12 0 7.31 0 3.25 2.69 1.28 6.6l4.08 3.17C6.33 6.86 8.94 5.04 12 5.04z"/>
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.87 3c2.26-2.09 3.55-5.17 3.55-8.82z"/>
+            <path fill="#FBBC05" d="M5.36 14.23A7.2 7.2 0 0 1 4.98 12c0-.78.14-1.53.38-2.23L1.28 6.6A11.96 11.96 0 0 0 0 12c0 1.94.46 3.77 1.28 5.4l4.08-3.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.87-3c-1.08.72-2.45 1.16-4.06 1.16-3.06 0-5.67-1.82-6.64-4.73l-4.08 3.17C3.25 21.31 7.31 24 12 24z"/>
+          </svg>
+          <span>Masuk dengan Google</span>
+        </button>
+
+        <div class="auth-guest-wrap">
+          <button type="button" class="auth-link-btn" style="color:var(--text-secondary);" onclick="continueAsGuest()">
+            Lanjutkan tanpa akun (Mode Tamu sementara)
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div class="app-shell">
     <!-- Overlay Mobile -->
     <div id="sidebarOverlay" class="sidebar-overlay"></div>
@@ -1673,15 +2121,19 @@
         </button>
 
         <button class="nav-item" onclick="openCleanModal()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
           <span class="nav-label">Bersihkan Perpustakaan</span>
         </button>
       </div>
 
-      <!-- Indikator Penyimpanan Lokal -->
+      <!-- Indikator Penyimpanan Cloud & Akun -->
       <div class="sidebar-storage">
+        <div class="sync-status-row">
+          <span id="syncDot" class="sync-dot"></span>
+          <span id="syncStatusText">Belum masuk</span>
+        </div>
         <div class="storage-header">
-          <span>Penyimpanan Lokal</span>
+          <span id="storageTitleLabel">Penyimpanan Cloud</span>
           <span id="storageCountText">0 item</span>
         </div>
         <div class="storage-bar">
@@ -1689,9 +2141,12 @@
         </div>
         <div class="storage-meta">
           <span id="storageSizeText">0 KB</span>
-          <span>Batas ~5 MB</span>
+          <span>Batas 1 MB</span>
         </div>
       </div>
+
+      <!-- Widget Akun Pengguna -->
+      <div id="sidebarAccount" class="sidebar-account"></div>
     </aside>
 
     <!-- KOLOM UTAMA -->
@@ -1908,7 +2363,7 @@
         </button>
       </div>
       <div class="modal-body">
-        <p id="moveModalSubtitle" style="font-size:13px;color:var(--text-muted);margin-bottom:12px;"></p>
+        <p id="moveModalSubtitle" style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">Pilih folder tujuan di bawah ini:</p>
         <div id="moveFolderList" class="move-folder-list"></div>
       </div>
       <div class="modal-footer">
@@ -1931,6 +2386,13 @@
         </button>
       </div>
       <div class="modal-body">
+        <!-- Kartu Akun & Sinkronisasi Cloud -->
+        <div class="popup-card">
+          <div class="popup-card-title">Akun &amp; Sinkronisasi Cloud</div>
+          <div id="settingsAccountInfo" class="popup-card-desc" style="margin-bottom:12px;"></div>
+          <div id="settingsAccountActions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+        </div>
+
         <div class="popup-card">
           <div class="popup-card-title">Tampilan &amp; Tema</div>
           <div class="setting-row">
@@ -2125,7 +2587,7 @@
         <div class="popup-card" style="border-color: rgba(242, 184, 181, 0.3);">
           <div class="popup-card-title" style="color: var(--danger);">Hapus Semua Data Perpustakaan</div>
           <div class="popup-card-desc">
-            Menghapus seluruh folder dan bookmark dari penyimpanan lokal browser sehingga perpustakaan kembali kosong sepenuhnya.
+            Menghapus seluruh folder dan bookmark dari perpustakaan cloud / sesi Anda saat ini sehingga kembali kosong sepenuhnya.
           </div>
           <button class="btn btn-danger btn-sm" onclick="confirmClearAllLibrary()">Hapus Semua Folder &amp; Bookmark</button>
         </div>
@@ -2160,11 +2622,167 @@
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container"></div>
 
+  <!-- ================= FIREBASE SDK (AUTH + FIRESTORE) ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      sendPasswordResetEmail,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Konfigurasi Proyek Firebase milik pengguna
+    const firebaseConfig = {
+      apiKey: "AIzaSyB8fXdqR7CJNy9d62djhrJcZjwYfeowyXE",
+      authDomain: "my-bookmark-a4ba5.firebaseapp.com",
+      projectId: "my-bookmark-a4ba5",
+      storageBucket: "my-bookmark-a4ba5.firebasestorage.app",
+      messagingSenderId: "416821474144",
+      appId: "1:416821474144:web:b911820fb6ccc4294aa405",
+      measurementId: "G-D6NRR2J1BD"
+    };
+
+    const CLOUD_APP_ID = firebaseConfig.projectId || (typeof __app_id !== 'undefined' ? __app_id : 'my-bookmark-a4ba5');
+
+    try {
+      const fbApp = initializeApp(firebaseConfig);
+      const auth = getAuth(fbApp);
+      const db = getFirestore(fbApp);
+      const googleProvider = new GoogleAuthProvider();
+      googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+      let activeUnsubscribe = null;
+
+      // Jalur Firestore privat per pengguna mengikuti struktur /artifacts/{appId}/users/{userId}/{collection}/{docId}
+      function getUserLibraryDocRef(uid) {
+        return doc(db, 'artifacts', CLOUD_APP_ID, 'users', uid, 'bookmark_library', 'main');
+      }
+
+      function mapAuthError(err) {
+        const code = err?.code || '';
+        switch (code) {
+          case 'auth/invalid-email':
+            return 'Format alamat email tidak valid.';
+          case 'auth/user-not-found':
+          case 'auth/wrong-password':
+          case 'auth/invalid-credential':
+            return 'Email atau kata sandi salah. Silakan periksa kembali.';
+          case 'auth/email-already-in-use':
+            return 'Email ini sudah terdaftar. Silakan gunakan tab Masuk.';
+          case 'auth/weak-password':
+            return 'Kata sandi terlalu lemah. Gunakan minimal 6 karakter.';
+          case 'auth/too-many-requests':
+            return 'Terlalu banyak percobaan gagal. Coba beberapa saat lagi.';
+          case 'auth/popup-closed-by-user':
+            return 'Jendela login Google ditutup sebelum proses selesai.';
+          case 'auth/popup-blocked':
+            return 'Popup login diblokir oleh browser. Izinkan popup untuk situs ini.';
+          case 'auth/unauthorized-domain':
+            return 'Domain ini belum diizinkan di Firebase Console (Authentication → Settings → Authorized domains).';
+          case 'auth/network-request-failed':
+            return 'Koneksi internet bermasalah. Periksa jaringan Anda.';
+          default:
+            return err?.message || 'Terjadi kesalahan saat autentikasi.';
+        }
+      }
+
+      window.FirebaseCloud = {
+        onAuthChange(callback) {
+          return onAuthStateChanged(auth, callback);
+        },
+
+        async loginWithEmail(email, password) {
+          return await signInWithEmailAndPassword(auth, email, password);
+        },
+
+        async registerWithEmail(name, email, password) {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          if (name && cred.user) {
+            await updateProfile(cred.user, { displayName: name });
+          }
+          return cred;
+        },
+
+        async loginWithGoogle() {
+          return await signInWithPopup(auth, googleProvider);
+        },
+
+        async resetPassword(email) {
+          return await sendPasswordResetEmail(auth, email);
+        },
+
+        async logout() {
+          if (activeUnsubscribe) {
+            activeUnsubscribe();
+            activeUnsubscribe = null;
+          }
+          return await signOut(auth);
+        },
+
+        subscribeUserData(uid, onData, onError) {
+          if (!uid) return;
+          if (activeUnsubscribe) {
+            activeUnsubscribe();
+            activeUnsubscribe = null;
+          }
+          const ref = getUserLibraryDocRef(uid);
+          activeUnsubscribe = onSnapshot(
+            ref,
+            (snap) => {
+              onData(snap.exists() ? snap.data() : null);
+            },
+            (error) => {
+              console.error('Firestore onSnapshot error:', error);
+              if (typeof onError === 'function') onError(error);
+            }
+          );
+        },
+
+        unsubscribeUserData() {
+          if (activeUnsubscribe) {
+            activeUnsubscribe();
+            activeUnsubscribe = null;
+          }
+        },
+
+        async saveUserData(uid, payload) {
+          if (!uid) return;
+          const ref = getUserLibraryDocRef(uid);
+          await setDoc(ref, payload, { merge: true });
+        },
+
+        mapAuthError
+      };
+
+      if (typeof window.onFirebaseCloudReady === 'function') {
+        window.onFirebaseCloudReady();
+      }
+    } catch (initErr) {
+      console.error('Firebase init error:', initErr);
+      window.firebaseInitError = initErr;
+      if (typeof window.onFirebaseCloudError === 'function') {
+        window.onFirebaseCloudError(initErr);
+      }
+    }
+  </script>
+
   <script>
     /* =====================================================================
-       STATE & PERSISTENCE (Kosong saat pertama kali dibuka — tanpa dummy data)
+       STATE & PERSISTENCE (Cloud Firestore + Sesi Tamu In-Memory)
        ===================================================================== */
-    const STORAGE_KEY = 'bookmarkku_data_v3';
+    const CLIENT_SESSION_ID = `sess_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 
     const FOLDER_COLORS = [
       '#8ab4f8', '#81c995', '#fdd663', '#f28b82',
@@ -2216,39 +2834,95 @@
 
       // Status Pindai 404
       scanAbort: false,
-      brokenResults: []
+      brokenResults: [],
+
+      // Firebase Auth & Cloud Sync State
+      user: null,          // Firebase Auth user object
+      guestMode: false,    // True jika pengguna memilih "Lanjutkan tanpa akun"
+      syncStatus: 'idle',  // 'idle' | 'syncing' | 'synced' | 'error' | 'guest'
+      lastSyncedAt: null,
+      lastLocalSaveAt: 0,
+      cloudSaveTimer: null,
+      hasInitializedCloud: false
     };
 
     function uid(prefix = 'id') {
       return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
     }
 
-    function loadFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return; // Tetap kosong saat pertama kali dibuka
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.folders)) state.folders = parsed.folders;
-        if (Array.isArray(parsed.bookmarks)) state.bookmarks = parsed.bookmarks;
-        if (parsed.settings && typeof parsed.settings === 'object') {
-          state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
-        }
-      } catch (e) {
-        console.error('Gagal memuat localStorage:', e);
+    function buildCleanCloudPayload() {
+      // Salin bersih tanpa nilai undefined agar valid untuk Firestore
+      let folders = JSON.parse(JSON.stringify(state.folders || []));
+      let bookmarks = JSON.parse(JSON.stringify(state.bookmarks || []));
+      const settings = JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, ...(state.settings || {}) }));
+
+      let payload = {
+        folders,
+        bookmarks,
+        settings,
+        updatedAt: Date.now(),
+        clientSessionId: CLIENT_SESSION_ID
+      };
+
+      // Pengaman batas 1 MB dokumen Firestore: pangkas icon base64 besar jika mendekati batas
+      if (JSON.stringify(payload).length > 900000) {
+        bookmarks = bookmarks.map(b => ({
+          ...b,
+          icon: b.icon && b.icon.length > 2000 ? '' : (b.icon || '')
+        }));
+        payload = { ...payload, bookmarks };
       }
+      return payload;
     }
 
-    function saveToStorage() {
-      try {
-        const payload = JSON.stringify({
-          folders: state.folders,
-          bookmarks: state.bookmarks,
-          settings: state.settings
-        });
-        localStorage.setItem(STORAGE_KEY, payload);
-        updateStorageIndicator(payload.length);
-      } catch (e) {
-        showToast('Penyimpanan lokal penuh! Coba ekspor & bersihkan data.', false);
+    function saveToStorage(immediate = false) {
+      const payload = buildCleanCloudPayload();
+      const approxBytes = JSON.stringify(payload).length;
+      updateStorageIndicator(approxBytes);
+
+      // Jika belum login (Mode Tamu), simpan di memori sesi saja
+      if (!state.user || !window.FirebaseCloud) {
+        setSyncStatus('guest');
+        return;
+      }
+
+      setSyncStatus('syncing');
+      state.lastLocalSaveAt = payload.updatedAt;
+
+      const executeCloudWrite = async () => {
+        if (!state.user || !window.FirebaseCloud) return;
+        const latestPayload = buildCleanCloudPayload();
+        if (JSON.stringify(latestPayload).length > 990000) {
+          setSyncStatus('error');
+          showToast('Ukuran data melebihi batas 1 MB Cloud Firestore. Hapus sebagian bookmark atau ekspor cadangan.');
+          return;
+        }
+        state.lastLocalSaveAt = latestPayload.updatedAt;
+        try {
+          await window.FirebaseCloud.saveUserData(state.user.uid, latestPayload);
+          state.lastSyncedAt = Date.now();
+          setSyncStatus('synced');
+          updateStorageIndicator(JSON.stringify(latestPayload).length);
+        } catch (err) {
+          console.error('Gagal menyimpan ke Firestore:', err);
+          setSyncStatus('error');
+          if (err?.code === 'permission-denied') {
+            showToast('Akses Firestore ditolak (permission-denied). Periksa Firestore Rules di Firebase Console.');
+          } else {
+            showToast('Gagal menyinkronkan ke Cloud. Periksa koneksi internet Anda.');
+          }
+        }
+      };
+
+      if (state.cloudSaveTimer) {
+        clearTimeout(state.cloudSaveTimer);
+        state.cloudSaveTimer = null;
+      }
+
+      if (immediate) {
+        executeCloudWrite();
+      } else {
+        state.cloudSaveTimer = setTimeout(executeCloudWrite, 350);
       }
     }
 
@@ -2485,13 +3159,82 @@
       document.getElementById('viewListBtn').classList.toggle('active', state.settings.viewMode === 'list');
     }
 
+    function setSyncStatus(status) {
+      state.syncStatus = status;
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncStatusText');
+      const titleLabel = document.getElementById('storageTitleLabel');
+      if (!dot || !text) return;
+
+      dot.className = 'sync-dot';
+      if (status === 'synced') {
+        dot.classList.add('synced');
+        text.textContent = 'Tersinkron ke Cloud';
+        if (titleLabel) titleLabel.textContent = 'Penyimpanan Cloud';
+      } else if (status === 'syncing') {
+        dot.classList.add('syncing');
+        text.textContent = 'Menyinkronkan...';
+        if (titleLabel) titleLabel.textContent = 'Penyimpanan Cloud';
+      } else if (status === 'error') {
+        dot.classList.add('error');
+        text.textContent = 'Gagal Sinkronisasi';
+        if (titleLabel) titleLabel.textContent = 'Penyimpanan Cloud';
+      } else if (status === 'guest') {
+        text.textContent = 'Mode Tamu (Sementara)';
+        if (titleLabel) titleLabel.textContent = 'Memori Sesi';
+      } else {
+        text.textContent = 'Belum masuk';
+      }
+    }
+
+    function renderAccountWidget() {
+      const container = document.getElementById('sidebarAccount');
+      if (!container) return;
+
+      if (state.user) {
+        const displayName = state.user.displayName || (state.user.email ? state.user.email.split('@')[0] : 'Pengguna');
+        const email = state.user.email || '';
+        const initial = displayName.charAt(0).toUpperCase();
+        const photoHtml = state.user.photoURL
+          ? `<img src="${escapeHtml(state.user.photoURL)}" alt="" referrerpolicy="no-referrer" onerror="this.remove();" />`
+          : escapeHtml(initial);
+
+        container.innerHTML = `
+          <div class="account-avatar" title="${escapeHtml(displayName)}">${photoHtml}</div>
+          <div class="account-meta">
+            <div class="account-name" title="${escapeHtml(displayName)}">${escapeHtml(displayName)}</div>
+            <div class="account-email" title="${escapeHtml(email)}">${escapeHtml(email)}</div>
+          </div>
+          <button class="icon-action-btn" title="Keluar Akun" onclick="confirmLogout()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="account-avatar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="account-meta">
+            <div class="account-name">Mode Tamu</div>
+            <div class="account-email">Masuk untuk simpan ke Cloud</div>
+          </div>
+          <button class="btn btn-primary btn-sm" style="padding:5px 10px;font-size:11.5px;" onclick="openAuthFromApp()">Masuk</button>
+        `;
+      }
+    }
+
     function updateStorageIndicator(byteLength) {
       if (typeof byteLength !== 'number') {
-        byteLength = (localStorage.getItem(STORAGE_KEY) || '').length;
+        byteLength = JSON.stringify({
+          folders: state.folders,
+          bookmarks: state.bookmarks,
+          settings: state.settings
+        }).length;
       }
       const totalItems = state.folders.length + state.bookmarks.length;
       const kb = (byteLength / 1024).toFixed(1);
-      const pct = Math.min(100, Math.max(totalItems > 0 ? 2 : 0, (byteLength / (5 * 1024 * 1024)) * 100));
+      const maxBytes = 1024 * 1024; // Batas 1 MB per dokumen Firestore
+      const pct = Math.min(100, Math.max(totalItems > 0 ? 2 : 0, (byteLength / maxBytes) * 100));
       document.getElementById('storageCountText').textContent = `${totalItems} item`;
       document.getElementById('storageSizeText').textContent = `${kb} KB`;
       document.getElementById('storageBarFill').style.width = `${pct}%`;
@@ -2804,11 +3547,311 @@
     function renderAll() {
       applySettingsToDOM();
       renderSidebar();
+      renderAccountWidget();
       renderBreadcrumbs();
       renderFilterChips();
       renderSelectionBar();
       renderContent();
       updateStorageIndicator();
+    }
+
+    /* =====================================================================
+       AUTENTIKASI FIREBASE (LOGIN, REGISTER, GOOGLE, LUPA SANDI, LOGOUT)
+       ===================================================================== */
+    function isAuthScreenVisible() {
+      const el = document.getElementById('authScreen');
+      return el && !el.classList.contains('hidden');
+    }
+
+    function showAuthScreen(showForm = true) {
+      const screen = document.getElementById('authScreen');
+      screen.classList.remove('hidden');
+      document.getElementById('authLoadingState').style.display = showForm ? 'none' : 'flex';
+      document.getElementById('authFormContainer').style.display = showForm ? 'block' : 'none';
+    }
+
+    function hideAuthScreen() {
+      document.getElementById('authScreen').classList.add('hidden');
+    }
+
+    function openAuthFromApp() {
+      closeMobileSidebar();
+      closeModal('settingsModal');
+      clearAuthAlert();
+      switchAuthTab('login');
+      showAuthScreen(true);
+    }
+
+    function switchAuthTab(tab) {
+      clearAuthAlert();
+      const isLogin = tab === 'login';
+      document.getElementById('tabLoginBtn').classList.toggle('active', isLogin);
+      document.getElementById('tabRegisterBtn').classList.toggle('active', !isLogin);
+      document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('registerForm').style.display = isLogin ? 'none' : 'block';
+    }
+
+    function showAuthAlert(message, type = 'error') {
+      const el = document.getElementById('authAlert');
+      el.textContent = message;
+      el.className = `auth-alert visible ${type}`;
+    }
+
+    function clearAuthAlert() {
+      const el = document.getElementById('authAlert');
+      el.textContent = '';
+      el.className = 'auth-alert';
+    }
+
+    function setAuthBusy(busy, activeBtnId = null, busyLabel = 'Memproses...') {
+      const btns = ['btnLoginSubmit', 'btnRegisterSubmit', 'btnGoogleAuth'];
+      btns.forEach(id => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        if (busy) {
+          if (!b.dataset.origHtml) b.dataset.origHtml = b.innerHTML;
+          b.disabled = true;
+          if (id === activeBtnId) {
+            b.innerHTML = `<span class="spinner spinner-sm"></span><span>${escapeHtml(busyLabel)}</span>`;
+          }
+        } else {
+          b.disabled = false;
+          if (b.dataset.origHtml) {
+            b.innerHTML = b.dataset.origHtml;
+            delete b.dataset.origHtml;
+          }
+        }
+      });
+    }
+
+    function togglePasswordVisibility(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    async function handleAuthLoginSubmit(event) {
+      event.preventDefault();
+      if (!window.FirebaseCloud) {
+        showAuthAlert('Layanan Firebase belum siap. Coba muat ulang halaman.');
+        return;
+      }
+      clearAuthAlert();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      setAuthBusy(true, 'btnLoginSubmit', 'Masuk...');
+      try {
+        await window.FirebaseCloud.loginWithEmail(email, password);
+        document.getElementById('loginPassword').value = '';
+      } catch (err) {
+        showAuthAlert(window.FirebaseCloud.mapAuthError(err), 'error');
+      } finally {
+        setAuthBusy(false);
+      }
+    }
+
+    async function handleAuthRegisterSubmit(event) {
+      event.preventDefault();
+      if (!window.FirebaseCloud) {
+        showAuthAlert('Layanan Firebase belum siap. Coba muat ulang halaman.');
+        return;
+      }
+      clearAuthAlert();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const confirmPass = document.getElementById('regConfirmPassword').value;
+
+      if (password !== confirmPass) {
+        showAuthAlert('Konfirmasi kata sandi tidak cocok.', 'error');
+        return;
+      }
+      if (password.length < 6) {
+        showAuthAlert('Kata sandi minimal 6 karakter.', 'error');
+        return;
+      }
+
+      setAuthBusy(true, 'btnRegisterSubmit', 'Mendaftar...');
+      try {
+        await window.FirebaseCloud.registerWithEmail(name, email, password);
+        document.getElementById('regPassword').value = '';
+        document.getElementById('regConfirmPassword').value = '';
+        renderAccountWidget();
+      } catch (err) {
+        showAuthAlert(window.FirebaseCloud.mapAuthError(err), 'error');
+      } finally {
+        setAuthBusy(false);
+      }
+    }
+
+    async function handleGoogleLogin() {
+      if (!window.FirebaseCloud) {
+        showAuthAlert('Layanan Firebase belum siap. Coba muat ulang halaman.');
+        return;
+      }
+      clearAuthAlert();
+      setAuthBusy(true, 'btnGoogleAuth', 'Menghubungkan Google...');
+      try {
+        await window.FirebaseCloud.loginWithGoogle();
+      } catch (err) {
+        showAuthAlert(window.FirebaseCloud.mapAuthError(err), 'error');
+      } finally {
+        setAuthBusy(false);
+      }
+    }
+
+    async function handleForgotPassword() {
+      if (!window.FirebaseCloud) return;
+      clearAuthAlert();
+      const email = document.getElementById('loginEmail').value.trim();
+      if (!email) {
+        showAuthAlert('Masukkan alamat email Anda pada kolom Email terlebih dahulu untuk reset kata sandi.', 'error');
+        document.getElementById('loginEmail').focus();
+        return;
+      }
+      try {
+        await window.FirebaseCloud.resetPassword(email);
+        showAuthAlert(`Tautan reset kata sandi telah dikirim ke ${email}. Periksa kotak masuk atau folder Spam Anda.`, 'success');
+      } catch (err) {
+        showAuthAlert(window.FirebaseCloud.mapAuthError(err), 'error');
+      }
+    }
+
+    function continueAsGuest() {
+      state.guestMode = true;
+      setSyncStatus('guest');
+      hideAuthScreen();
+      renderAll();
+      showToast('Anda masuk dalam Mode Tamu. Masuk akun kapan saja untuk menyimpan ke Cloud.');
+    }
+
+    function confirmLogout() {
+      askConfirm(
+        'Keluar dari Akun?',
+        'Data Anda sudah tersimpan aman di Cloud Firebase. Anda dapat masuk kembali kapan saja untuk mengaksesnya.',
+        'Keluar',
+        async () => {
+          closeModal('settingsModal');
+          closeMobileSidebar();
+          if (state.cloudSaveTimer) {
+            clearTimeout(state.cloudSaveTimer);
+            state.cloudSaveTimer = null;
+            if (state.user && window.FirebaseCloud) {
+              try {
+                await window.FirebaseCloud.saveUserData(state.user.uid, buildCleanCloudPayload());
+              } catch (e) {
+                console.error(e);
+              }
+            }
+          }
+          try {
+            if (window.FirebaseCloud) {
+              await window.FirebaseCloud.logout();
+            }
+            state.guestMode = false;
+            state.folders = [];
+            state.bookmarks = [];
+            state.settings = { ...DEFAULT_SETTINGS };
+            state.currentFolderId = null;
+            state.selectedIds.clear();
+            state.expandedFolders.clear();
+            state.undoSnapshot = null;
+            renderAll();
+            showAuthScreen(true);
+            showAuthAlert('Anda berhasil keluar dari akun.', 'success');
+          } catch (err) {
+            showToast('Gagal keluar dari akun.');
+          }
+        },
+        true
+      );
+    }
+
+    function syncNowToCloud() {
+      if (!state.user) {
+        openAuthFromApp();
+        return;
+      }
+      saveToStorage(true);
+      showToast('Menyinkronkan data ke Cloud Firebase...');
+    }
+
+    function startFirebaseAuthListener() {
+      if (!window.FirebaseCloud) return;
+
+      window.FirebaseCloud.onAuthChange((user) => {
+        if (user) {
+          const hadGuestData = state.guestMode && (state.folders.length > 0 || state.bookmarks.length > 0);
+          state.user = user;
+          state.guestMode = false;
+          state.hasInitializedCloud = false;
+          hideAuthScreen();
+          setSyncStatus('syncing');
+          renderAll();
+
+          window.FirebaseCloud.subscribeUserData(
+            user.uid,
+            (remoteData) => {
+              if (remoteData) {
+                // Hindari menimpa perubahan lokal yang baru saja dikirim oleh tab ini
+                const isOwnRecentWrite =
+                  remoteData.clientSessionId === CLIENT_SESSION_ID &&
+                  remoteData.updatedAt &&
+                  remoteData.updatedAt <= state.lastLocalSaveAt;
+
+                if (!isOwnRecentWrite || !state.hasInitializedCloud) {
+                  state.folders = Array.isArray(remoteData.folders) ? remoteData.folders : [];
+                  state.bookmarks = Array.isArray(remoteData.bookmarks) ? remoteData.bookmarks : [];
+                  if (remoteData.settings && typeof remoteData.settings === 'object') {
+                    state.settings = { ...DEFAULT_SETTINGS, ...remoteData.settings };
+                  }
+                  if (state.currentFolderId && !state.folders.some(f => f.id === state.currentFolderId)) {
+                    state.currentFolderId = null;
+                  }
+                }
+                state.hasInitializedCloud = true;
+                state.lastSyncedAt = Date.now();
+                setSyncStatus('synced');
+                renderAll();
+              } else {
+                // Dokumen Cloud belum ada (akun baru)
+                state.hasInitializedCloud = true;
+                if (hadGuestData) {
+                  saveToStorage(true);
+                  showToast('Data Mode Tamu berhasil dipindahkan ke Cloud Anda!');
+                } else {
+                  saveToStorage(true);
+                }
+                renderAll();
+              }
+            },
+            (error) => {
+              setSyncStatus('error');
+              if (error?.code === 'permission-denied') {
+                showToast('Firestore Rules menolak akses. Pastikan aturan Firestore mengizinkan pengguna yang login.');
+              } else {
+                showToast('Gagal memuat data dari Cloud Firestore.');
+              }
+            }
+          );
+
+          const greeting = user.displayName || user.email || 'Pengguna';
+          showToast(`Selamat datang, ${greeting}!`);
+        } else {
+          window.FirebaseCloud.unsubscribeUserData();
+          state.user = null;
+          state.hasInitializedCloud = false;
+          if (!state.guestMode) {
+            setSyncStatus('idle');
+            renderAll();
+            showAuthScreen(true);
+          } else {
+            setSyncStatus('guest');
+            renderAll();
+          }
+        }
+      });
     }
 
     /* =====================================================================
@@ -3482,11 +4525,16 @@
     // Modal Folder
     let pickedFolderColor = FOLDER_COLORS[0];
 
+    function selectFolderColor(color) {
+      pickedFolderColor = color;
+      renderFolderColorSwatches();
+    }
+
     function renderFolderColorSwatches() {
       const wrap = document.getElementById('folderColorSwatches');
       wrap.innerHTML = FOLDER_COLORS.map(c => `
         <button type="button" class="color-swatch ${c === pickedFolderColor ? 'active' : ''}"
-                style="background:${c}" onclick="pickedFolderColor='${c}'; renderFolderColorSwatches();"></button>
+                style="background:${c}" onclick="selectFolderColor('${c}')"></button>
       `).join('');
     }
 
@@ -3631,6 +4679,30 @@
        ===================================================================== */
     function openSettingsModal() {
       closeMobileSidebar();
+
+      // Render info akun Cloud di dalam Popup Pengaturan
+      const infoEl = document.getElementById('settingsAccountInfo');
+      const actionsEl = document.getElementById('settingsAccountActions');
+      if (state.user) {
+        const displayName = state.user.displayName || 'Pengguna';
+        const lastSyncStr = state.lastSyncedAt
+          ? new Date(state.lastSyncedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+          : 'Baru saja';
+        infoEl.innerHTML = `
+          Masuk sebagai <strong>${escapeHtml(displayName)}</strong> (${escapeHtml(state.user.email || '')})<br>
+          <span style="font-size:11.5px;color:var(--text-muted);">ID Pengguna: ${escapeHtml(state.user.uid)} • Terakhir sinkron: ${escapeHtml(lastSyncStr)}</span>
+        `;
+        actionsEl.innerHTML = `
+          <button class="btn btn-tonal btn-sm" onclick="syncNowToCloud()">Sinkronkan Sekarang</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmLogout()">Keluar Akun</button>
+        `;
+      } else {
+        infoEl.innerHTML = `Anda sedang menggunakan <strong>Mode Tamu</strong>. Data hanya tersimpan selama tab ini terbuka. Masuk atau daftar akun agar tersimpan permanen di Cloud Firebase.`;
+        actionsEl.innerHTML = `
+          <button class="btn btn-primary btn-sm" onclick="openAuthFromApp()">Masuk / Daftar Akun Cloud</button>
+        `;
+      }
+
       document.getElementById('setCompact').checked = !!state.settings.compact;
       document.getElementById('setShowFavicons').checked = !!state.settings.showFavicons;
       document.getElementById('setShowUrls').checked = !!state.settings.showUrls;
@@ -4177,7 +5249,7 @@
 
       askConfirm(
         'Hapus Semua Data?',
-        `Anda akan menghapus ${state.folders.length} folder dan ${state.bookmarks.length} bookmark dari penyimpanan lokal browser. Lanjutkan?`,
+        `Anda akan menghapus ${state.folders.length} folder dan ${state.bookmarks.length} bookmark dari perpustakaan Anda. Lanjutkan?`,
         'Hapus Semua',
         () => {
           pushUndoSnapshot();
@@ -4341,6 +5413,7 @@
 
       // Pintasan Keyboard (Ctrl+A, /, Esc, Delete)
       document.addEventListener('keydown', (e) => {
+        if (isAuthScreenVisible()) return;
         const openModals = document.querySelectorAll('.modal-backdrop.open');
         const activeTag = (document.activeElement?.tagName || '').toLowerCase();
         const isTyping = ['input', 'textarea', 'select'].includes(activeTag);
@@ -4382,9 +5455,38 @@
 
     // Inisialisasi saat halaman selesai dimuat
     function initApp() {
-      loadFromStorage();
       bindGlobalEvents();
       renderAll();
+      showAuthScreen(false); // Tampilkan loading singkat sembari memeriksa sesi Firebase
+
+      // Pengaman jika SDK Firebase gagal dimuat atau jaringan sangat lambat
+      const authFallbackTimer = setTimeout(() => {
+        if (!state.user && !state.guestMode && document.getElementById('authLoadingState').style.display !== 'none') {
+          showAuthScreen(true);
+          if (!window.FirebaseCloud) {
+            showAuthAlert('Koneksi ke Firebase membutuhkan waktu lebih lama atau sedang offline. Anda tetap dapat menggunakan Mode Tamu.', 'error');
+          }
+        }
+      }, 4500);
+
+      const handleReady = () => {
+        clearTimeout(authFallbackTimer);
+        startFirebaseAuthListener();
+      };
+
+      window.onFirebaseCloudError = () => {
+        clearTimeout(authFallbackTimer);
+        showAuthScreen(true);
+        showAuthAlert('Gagal menginisialisasi layanan Firebase. Periksa koneksi internet atau gunakan Mode Tamu.', 'error');
+      };
+
+      if (window.FirebaseCloud) {
+        handleReady();
+      } else if (window.firebaseInitError) {
+        window.onFirebaseCloudError(window.firebaseInitError);
+      } else {
+        window.onFirebaseCloudReady = handleReady;
+      }
     }
 
     if (document.readyState === 'loading') {
